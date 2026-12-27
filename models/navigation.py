@@ -1,8 +1,10 @@
 from pydantic import BaseModel
 
+
 class NavigationConnectionConfig(BaseModel):
     address: str
     port: int
+
 
 class NavigationStatus(BaseModel):
     is_connected: bool

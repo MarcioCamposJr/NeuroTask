@@ -1,15 +1,20 @@
 import json
-from models.experiment import ExperimentStimulus
 import time
 
+from models.experiment import ExperimentStimulus
+
+
 def build_payload(payload: ExperimentStimulus):
-    return json.dumps({
-        "r": bool(payload.is_running),
-        "c": payload.color,
-        "i": payload.instruction,
-        "p": payload.phase,
-        "t": payload.target
-    })
+    return json.dumps(
+        {
+            "r": bool(payload.is_running),
+            "c": payload.color,
+            "i": payload.instruction,
+            "p": payload.phase,
+            "t": payload.target,
+        }
+    )
+
 
 async def broadcast_state(app, payload):
     clients = getattr(app.state, "ws_clients", set())
@@ -26,5 +31,5 @@ async def broadcast_state(app, payload):
 
     for ws in dead:
         clients.discard(ws)
-    
+
     return False
