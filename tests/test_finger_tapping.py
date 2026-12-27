@@ -8,6 +8,7 @@ from fastapi import FastAPI
 
 from experiments import finger_tapping as task
 from hardware.navigation.interface import NavigationSystem
+from hardware.tms.interface import TMSDevice
 from hardware.triggers.interface import TriggerDevice
 from models.experiment import ExperimentConfig, ExperimentStatus
 
@@ -18,17 +19,16 @@ def session(monkeypatch):
     app = FastAPI()
     app.state.experiment = {"tms": False}
     markers = Mock(spec_set=TriggerDevice)
-    pulse = AsyncMock()
+    app.state.tms = Mock(spec_set=TMSDevice)
     display = AsyncMock(return_value=True)
     app.state.trigger = markers
-    monkeypatch.setattr(task.tms, "single_pulse", pulse)
     app.state.navigation = Mock(spec_set=NavigationSystem)
     app.state.navigation.is_connected.return_value = False
     monkeypatch.setattr(task.websocket_helpers, "broadcast_state", display)
     # Advance one full phase per tick without waiting for wall time.
     monkeypatch.setattr(task, "elepesed_time", AsyncMock(return_value=(0, 0)))
 
-    return app, markers, pulse, display
+    return app, markers, app.state.tms.single_pulse, display
 
 
 def test_seeded_mixed_session_without_tms(session):

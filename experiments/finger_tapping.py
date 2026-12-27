@@ -12,7 +12,6 @@ from models.experiment import (
 )
 from utils import websocket_helpers
 from utils.experimental_helpers import elepesed_time
-from utils.tms import tms
 
 dict_stimulus = {
     1: {"instruction": "Mão Direita", "color": "green"},
@@ -212,7 +211,7 @@ async def _run_phase(
             if active_elapsed >= fire_times[fired_count]:
                 if exp["status"] != ExperimentStatus.canceled:
                     trigger.pulse_tms_trigger(code=tms_trigger_code)
-                    await asyncio.shield(tms.single_pulse())
+                    await asyncio.shield(app.state.tms.single_pulse())
                     fired_count += 1
 
 
@@ -277,7 +276,7 @@ async def _run_prep_phase(
             if active_elapsed >= fire_times[fired_count]:
                 if exp["status"] != ExperimentStatus.canceled:
                     trigger.pulse_tms_trigger(code=tms_trigger_code)
-                    await asyncio.shield(tms.single_pulse())
+                    await asyncio.shield(app.state.tms.single_pulse())
                     fired_count += 1
 
 
