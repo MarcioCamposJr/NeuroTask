@@ -10,8 +10,9 @@ from models.experiment import (
     ExperimentStimulus,
     PulseConfig,
 )
-from utils import navigation, tms, trigger, websocket_helpers
+from utils import navigation, tms, websocket_helpers
 from utils.experimental_helpers import elepesed_time
+from utils.trigger import trigger
 
 dict_stimulus = {
     1: {"instruction": "Mão Direita", "color": "green"},
