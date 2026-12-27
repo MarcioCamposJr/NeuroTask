@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, Mock, call
 import pytest
 from fastapi import FastAPI
 
-from experiments import fingertapping as task
+from experiments import finger_tapping as task
 from models.experiment import ExperimentConfig, ExperimentStatus
 
 

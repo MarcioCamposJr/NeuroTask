@@ -10,7 +10,7 @@
 2. FastAPI validates the request against `models/experiment.py`.
    The route in `api/experiment_config.py` writes defaults,
    generates the sequence and schedules execution in the background.
-3. `experiments/fingertapping.py` runs rest, preparation and task phases.
+3. `experiments/finger_tapping.py` runs rest, preparation and task phases.
    It updates application state and calls hardware helpers in `utils/`
    backed by connections in `hardware/`.
 4. WebSocket messages update the participant display. The monitor reads
