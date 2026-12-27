@@ -1,4 +1,5 @@
 from magicpy import list_ports
+
 from components.tms_connection import stimulator
 
 stim = stimulator()

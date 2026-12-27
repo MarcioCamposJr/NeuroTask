@@ -1,5 +1,6 @@
-from time import time
 import asyncio
+from time import time
+
 
 async def elepesed_time(sleep_check_interval, remaining_duration, total_duration):
     current_time = time()

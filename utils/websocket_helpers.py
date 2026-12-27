@@ -1,6 +1,8 @@
 import json
-from models.experiment import ExperimentStimulus
 import time
+
+from models.experiment import ExperimentStimulus
+
 
 def build_payload(payload: ExperimentStimulus):
     return json.dumps({

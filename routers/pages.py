@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, RedirectResponse
-from starlette import status
 
 router_pages = APIRouter()
 

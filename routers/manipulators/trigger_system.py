@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Request, BackgroundTasks
 import serial.tools.list_ports as lp
+from fastapi import APIRouter, Request
 
 from models import trigger_models
 from utils import trigger

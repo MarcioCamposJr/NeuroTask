@@ -1,7 +1,9 @@
 import asyncio
-import socketio
 import threading
 from collections import deque
+
+import socketio
+
 
 class NavigationMessaging:
     def __init__(self, history_size=10, remote_host = ''):

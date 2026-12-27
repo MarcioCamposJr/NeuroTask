@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+
 class TmsEnableConfig(BaseModel):
     enable: bool
 

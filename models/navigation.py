@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+
 class NavigationConnectionConfig(BaseModel):
     address: str
     port: int

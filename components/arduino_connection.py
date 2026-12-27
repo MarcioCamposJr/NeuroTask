@@ -1,7 +1,8 @@
-import serial
 import threading
 from concurrent.futures import ThreadPoolExecutor
-import time
+
+import serial
+
 
 class ArduinoConnection():
     def __init__(self):

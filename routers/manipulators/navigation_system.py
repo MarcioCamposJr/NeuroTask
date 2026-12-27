@@ -1,8 +1,7 @@
 from fastapi import APIRouter, Request
-from pydantic import BaseModel
 
 from models.navigation import NavigationConnectionConfig, NavigationStatus
-from utils.navigation import process_status, process_connect, disconnect
+from utils.navigation import disconnect, process_connect, process_status
 
 navigation_routers = APIRouter()
 

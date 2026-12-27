@@ -1,6 +1,7 @@
 import magicpy as mp
 from serial import serialutil
 
+
 class stimulator():
 
     def __init__(self):

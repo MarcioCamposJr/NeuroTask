@@ -1,9 +1,9 @@
-from models import experiment
-from experiments.fingertapping import start_exp, generate_sequence
-
-from fastapi import APIRouter, Request, BackgroundTasks, WebSocket, WebSocketDisconnect
-from time import time
 import json
+
+from fastapi import APIRouter, BackgroundTasks, Request, WebSocket, WebSocketDisconnect
+
+from experiments.fingertapping import generate_sequence, start_exp
+from models import experiment
 
 config_routers= APIRouter()
 

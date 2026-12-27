@@ -1,12 +1,17 @@
-from models.experiment import ExperimentConfig, ExperimentStatus, ExperimentStimulus, PulseConfig
-from utils import trigger, tms, navigation, websocket_helpers
-from utils.experimental_helpers import elepesed_time
-
 import asyncio
-import math
 import random
-from fastapi import FastAPI
 from time import time
+
+from fastapi import FastAPI
+
+from models.experiment import (
+    ExperimentConfig,
+    ExperimentStatus,
+    ExperimentStimulus,
+    PulseConfig,
+)
+from utils import navigation, tms, trigger, websocket_helpers
+from utils.experimental_helpers import elepesed_time
 
 dict_stimulus = {
     1: {"instruction": "Mão Direita", "color": "green"},
