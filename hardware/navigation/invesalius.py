@@ -22,7 +22,9 @@ class InVesaliusNavigation:
         self.__sio.on("to_robot", self.__on_message_receive)
 
     def __on_connect(self):
-        self.__connected = True
+        with self.__lock:
+            self.__coil_at_target_history.clear()
+            self.__connected = True
 
     def __on_disconnect(self):
         print("Disconnected")
@@ -37,8 +39,8 @@ class InVesaliusNavigation:
 
     async def connect(self, config: NavigationConnectionConfig) -> bool:
         remote_host = f"http://{config.address}:{config.port}"
-        if remote_host == self.__remote_host:
-            return self.__connected
+        if self.__connected and remote_host == self.__remote_host:
+            return True
         self.disconnect()
         self.__remote_host = remote_host
         try:
