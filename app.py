@@ -2,12 +2,12 @@ import uvicorn
 from fastapi import FastAPI, WebSocket
 from starlette.staticfiles import StaticFiles
 
+from api.experiment_config import config_routers
+from api.navigation_system import navigation_routers
+from api.pages import router_pages
+from api.tms_system import tms_routers
+from api.trigger_system import trigger_routers
 from config import settings
-from routers.manipulators.experiment_config import config_routers
-from routers.manipulators.navigation_system import navigation_routers
-from routers.manipulators.tms_system import tms_routers
-from routers.manipulators.trigger_system import trigger_routers
-from routers.pages import router_pages
 
 app = FastAPI()
 
@@ -22,9 +22,9 @@ app.state.experiment = {
 
 clients: set[WebSocket] = set()
 
-app.mount("/static", StaticFiles(directory="pages"), name="static")
-app.mount("/utils", StaticFiles(directory="utils"), name="utils")
-app.mount("/assets", StaticFiles(directory="assets"), name="assets")
+app.mount("/static", StaticFiles(directory="frontend/pages"), name="static")
+app.mount("/utils", StaticFiles(directory="frontend/shared"), name="utils")
+app.mount("/assets", StaticFiles(directory="frontend/assets"), name="assets")
 
 app.include_router(router_pages)
 app.include_router(config_routers)

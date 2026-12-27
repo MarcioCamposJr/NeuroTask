@@ -14,7 +14,7 @@ async def init():
 @router_pages.get("/config")
 async def read_config(request: Request):
     if not request.app.state.experiment["is_running"]:
-        return FileResponse("pages/configExp/index.html")
+        return FileResponse("frontend/pages/configExp/index.html")
     return RedirectResponse(
         url="/monitor",
     )
@@ -23,7 +23,7 @@ async def read_config(request: Request):
 @router_pages.get("/monitor")
 async def read_monitor(request: Request):
     if request.app.state.experiment["is_running"]:
-        return FileResponse("pages/monitor/index.html")
+        return FileResponse("frontend/pages/monitor/index.html")
     return RedirectResponse(
         url="/config",
     )
@@ -31,4 +31,4 @@ async def read_monitor(request: Request):
 
 @router_pages.get("/experiment", name="read_monitor")
 async def read_experiment(request: Request):
-    return FileResponse("pages/experiment/index.html")
+    return FileResponse("frontend/pages/experiment/index.html")

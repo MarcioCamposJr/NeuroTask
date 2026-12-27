@@ -2,7 +2,7 @@ import json
 
 from fastapi import APIRouter, BackgroundTasks, Request, WebSocket, WebSocketDisconnect
 
-from experiments.fingertapping import generate_sequence, start_exp
+from experiments.finger_tapping import generate_sequence, start_exp
 from models import experiment
 
 config_routers = APIRouter()

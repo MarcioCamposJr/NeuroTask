@@ -39,7 +39,7 @@ Verify timing independently if your analysis depends on physical stimulus onset.
 
 ## Equipment
 
-- The marker firmware is in `INO-files/firmware-trigger.ino`. Check board
+- The marker firmware is in `firmware/firmware-trigger.ino`. Check board
   compatibility and wiring before use.
 - Configure the MagVenture serial connection in the operator interface.
   Follow the manufacturer instructions and approved laboratory procedures.

@@ -2,15 +2,17 @@
 
 ## Current execution flow
 
-1. FastAPI serves the configuration page from `pages/configExp/`.
+1. FastAPI serves the configuration page from `frontend/pages/configExp/`.
    The HTML defines controls, CSS styles them and `config.js` listens for
    changes and builds the JSON request for `POST /set-config`.
+   The static mounts map `/static`, `/assets` and `/utils` to `frontend/pages`,
+   `frontend/assets` and `frontend/shared` respectively.
 2. FastAPI validates the request against `models/experiment.py`.
-   The route in `routers/manipulators/experiment_config.py` writes defaults,
+   The route in `api/experiment_config.py` writes defaults,
    generates the sequence and schedules execution in the background.
-3. `experiments/fingertapping.py` runs rest, preparation and task phases.
+3. `experiments/finger_tapping.py` runs rest, preparation and task phases.
    It updates application state and calls hardware helpers in `utils/`
-   backed by connections in `components/`.
+   backed by connections in `hardware/`.
 4. WebSocket messages update the participant display. The monitor reads
    experiment state and provides operator controls.
 
