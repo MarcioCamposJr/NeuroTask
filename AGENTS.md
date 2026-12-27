@@ -45,8 +45,8 @@ the execution flow and the distinction between current and planned features.
 
 - Keep installation settings in local `.env` files. Document supported keys
   with nonsecret examples in `.env.example`. Never publish credentials.
-- Keep reusable protocols in JSON. Starting a run rewrites the tracked
-  `default_config.json`. Inspect its diff before staging changes.
+- Keep reusable protocols in JSON. Keep `default_config.json` as a reference.
+  Local operator settings belong under ignored `protocols/local/`.
 - Keep session data out of Git. When adding session exports, record software
   and device versions, seed, realized trial sequence and event sources.
   Distinguish scheduled events, issued commands and measured onsets.

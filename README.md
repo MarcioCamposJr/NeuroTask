@@ -46,8 +46,9 @@ unchanged. Startup does not connect or arm devices.
 3. During a run, use the [monitor](http://127.0.0.1:8000/monitor) to review
    progress, pause, resume or cancel.
 
-Starting a run updates the tracked `default_config.json`. Check its diff before
-committing. This file stores defaults and does not capture the actual event sequence.
+Use **Export** to share a JSON protocol and **Import** to review one before starting.
+Starting a run saves local defaults in `protocols/local/last.json`. The tracked
+`default_config.json` remains the fallback when no local defaults exist.
 Verify timing independently if your analysis depends on physical stimulus onset.
 
 ## Equipment

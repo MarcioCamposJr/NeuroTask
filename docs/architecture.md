@@ -39,7 +39,7 @@ not a hardware interlock.
 | Data | Current behavior | Intended evolution |
 |---|---|---|
 | Local installation | Pydantic Settings reads server and hardware defaults from the environment or local .env | Extend driver choices as adapters become available |
-| Protocol | Starting a run rewrites the tracked default_config.json | Store reusable JSON protocols separately from local settings |
+| Protocol | Local defaults in `protocols/local/last.json` override the tracked reference | Share JSON via Import and Export |
 | Session | Defaults alone cannot reconstruct a run | Save resolved conditions, seed, software and device versions, and observed events under ignored sessions/ |
 
 `config.py` validates the driver names registered in `app.py`. Each device
