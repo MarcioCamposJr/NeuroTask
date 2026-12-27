@@ -15,6 +15,14 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
                 condition: condition.value, duration_seconds: length.valueAsNumber, marker: marker.valueAsNumber
             }};
         }
+        if (taskId === 'motor_imagery') {
+            const config = {task_type: taskId, num_trials: numTrials.valueAsNumber,
+                randomize: randomizeToggle.checked, seed: seedValue.value ? seedValue.valueAsNumber : null};
+            for (const name of ['rest', 'prep', 'task']) {
+                config[name] = {duration_seconds: document.getElementById('mi-' + name).valueAsNumber};
+            }
+            return config;
+        }
         const ts = phaseState.task;
         let movementType = 'right_hand';
         const selected = ts.taskTypes || ['right_hand'];
@@ -58,10 +66,16 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
             return;
         }
         numTrials.value = data.num_trials;
-        document.getElementById('tms-intensity').value = data.tms_intensity;
         randomizeToggle.checked = data.randomize;
         seedGroup.style.display = data.randomize ? 'flex' : 'none';
         seedValue.value = data.seed ?? '';
+        if (data.task_type === 'motor_imagery') {
+            for (const name of ['rest', 'prep', 'task']) {
+                document.getElementById('mi-' + name).value = data[name].duration_seconds;
+            }
+            return;
+        }
+        document.getElementById('tms-intensity').value = data.tms_intensity;
         Object.assign(triggerCodes, data.trigger_codes);
         for (const name of ['rest', 'prep', 'task']) {
             const pulse = data['pulse_' + name];
@@ -106,6 +120,10 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
         finally { file.value = ''; }
     };
     function validBlock() {
+        if (!document.getElementById('imagery-settings').hidden) {
+            return numTrials.reportValidity() && Array.from(document.querySelectorAll('#imagery-settings input'))
+                .every(input => input.reportValidity());
+        }
         if (document.getElementById('resting-settings').hidden) return true;
         length.required = marker.required = true;
         return length.reportValidity() && marker.reportValidity();
