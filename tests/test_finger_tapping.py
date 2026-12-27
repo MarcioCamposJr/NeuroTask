@@ -7,6 +7,7 @@ import pytest
 from fastapi import FastAPI
 
 from core import engine
+from core import session as recording
 from experiments import PARADIGMS
 from experiments import finger_tapping as task
 from hardware.navigation.interface import NavigationSystem
@@ -33,7 +34,7 @@ def session(monkeypatch):
     return app, markers, app.state.tms.single_pulse, display
 
 
-def test_seeded_mixed_session_without_tms(session):
+def test_seeded_mixed_session_without_tms(session, tmp_path, monkeypatch):
     config = ExperimentConfig(
         movement_type="Misto",
         mixed_task_types=["Mão Direita", "Mão Esquerda", "Bilateral Simultâneo"],
@@ -62,7 +63,19 @@ def test_seeded_mixed_session_without_tms(session):
 
     display.side_effect = show
     markers.pulse_default_trigger.side_effect = lambda code: events.append(code)
-    asyncio.run(run(app))
+    monkeypatch.setattr(recording, "ROOT", tmp_path)
+    app.state.tms.is_connected = False
+    log = recording.Session(config, app)
+    asyncio.run(log.execute(run, app))
+    assert (
+        json.loads((log.path / "protocol.json").read_text(encoding="utf8"))["seed"]
+        == 42
+    )
+    trials = json.loads((log.path / "sequence.json").read_text())
+    assert [trial[-1]["target"] for trial in trials] == [2, 3, 1, 3, 1, 1]
+    rows = (log.path / "events.tsv").read_text().splitlines()
+    assert rows[-1].split("\t")[1] == "finished"
+    assert sum("marker_requested" in row for row in rows) == 18
 
     frames = [json.loads(c.args[1]) for c in display.await_args_list]
     assert [frame["t"] for frame in frames if frame["p"] == "task"] == [

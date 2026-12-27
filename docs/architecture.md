@@ -40,7 +40,7 @@ not a hardware interlock.
 |---|---|---|
 | Local installation | Pydantic Settings reads server and hardware defaults from the environment or local .env | Extend driver choices as adapters become available |
 | Protocol | Local defaults in `protocols/local/last.json` override the tracked reference | Share JSON via Import and Export |
-| Session | Defaults alone cannot reconstruct a run | Save resolved conditions, seed, software and device versions, and observed events under ignored sessions/ |
+| Session | Each start creates a local session folder | Compare command logs with independent acquisition data |
 
 `config.py` validates the driver names registered in `app.py`. Each device
 currently has one supported adapter. Register new implementations in both
