@@ -1,0 +1,23 @@
+from typing import Protocol
+
+
+class TMSDevice(Protocol):
+    """Stimulator operations used by the current serial UI and experiment."""
+
+    @property
+    def is_connected(self) -> bool: ...
+
+    @property
+    def port(self) -> str: ...
+
+    def available_ports(self) -> list: ...
+
+    async def connect(self, port: str, port_name: str) -> bool: ...
+
+    async def enable(self, enable: bool) -> None: ...
+
+    async def set_intensity(self, intensity: int) -> None:
+        """Set intensity as a percentage of maximum stimulator output."""
+        ...
+
+    async def single_pulse(self) -> None: ...

@@ -12,7 +12,7 @@
    generates the sequence and schedules execution in the background.
 3. `experiments/finger_tapping.py` runs rest, preparation and task phases.
    It uses `app.state.trigger` for EEG markers and `app.state.navigation`
-   for coil tracking. TMS control still uses `utils/tms.py`.
+   for coil tracking and `app.state.tms` for stimulator commands.
 4. WebSocket messages update the participant display. The monitor reads
    experiment state and provides operator controls.
 
@@ -56,13 +56,20 @@ The TMS marker records an event request, not a confirmed physical pulse.
 The bundled firmware accepts numeric codes 1–15. The adapter retains the
 legacy uncoded commands for compatibility with older setups.
 
+## TMS adapter
+
+The operator routes and experiment share a `TMSDevice` selected in `app.py`.
+Only `hardware/tms/magventure.py` calls magicpy. The current controls expect
+serial port selection, software arming, intensity in percent MSO and single
+pulses. Verify these capabilities before substituting another adapter.
+
+`app.state.experiment["tms"]` tracks the operator's requested setting.
+It does not confirm connection, arming or delivery of a physical pulse.
+
 ## Planned extension points
 
 - Paradigms generate trials and phases. A shared engine will handle execution,
   cancellation and pause. Participant rendering will consume stimulus descriptions.
-- Define a Python Protocol interface for TMS.
-  Start with existing equipment and simulated test doubles. Keep manufacturer
-  APIs, connection details and unit conversions inside adapters.
 - Preserve existing JSON compatibility when replacing Portuguese condition
   keys with stable English identifiers. Keep the original display text.
 - Record requested events separately from measured events. A command timestamp

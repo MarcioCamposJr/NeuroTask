@@ -10,10 +10,13 @@ from api.trigger_system import trigger_routers
 from config import settings
 from hardware.navigation.interface import NavigationSystem
 from hardware.navigation.invesalius import InVesaliusNavigation
+from hardware.tms.interface import TMSDevice
+from hardware.tms.magventure import MagVentureTMS
 from hardware.triggers.arduino import ArduinoConnection
 from hardware.triggers.interface import TriggerDevice
 
 app = FastAPI()
+app.state.tms: TMSDevice = MagVentureTMS()
 app.state.trigger: TriggerDevice = ArduinoConnection()
 
 app.state.experiment = {
