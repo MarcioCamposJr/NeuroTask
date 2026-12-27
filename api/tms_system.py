@@ -1,27 +1,24 @@
 from fastapi import APIRouter, Request
 
 from models import tms_models
-from utils import tms
+from utils.tms import tms
 
 tms_routers = APIRouter()
 
 
 @tms_routers.get("/ports-tms")
 async def get_ports_tms():
-    return tms.get_ports()
+    return tms.available_ports()
 
 
 @tms_routers.get("/get-connection-tms", name="get_ports_tms")
 async def get_tms_connection():
-    return tms_models.TmsStatusConnection(
-        is_connected=tms.stim.is_connected, port=tms.stim.port
-    )
+    return tms_models.TmsStatusConnection(is_connected=tms.is_connected, port=tms.port)
 
 
 @tms_routers.post("/connect-tms")
 async def connect_tms(config: tms_models.TmsConnection):
-    await tms.connect(config.port, config.port_name)
-    return tms.stim.is_connected
+    return await tms.connect(config.port, config.port_name)
 
 
 @tms_routers.get("/get-tms-status")
