@@ -1,7 +1,16 @@
 from enum import Enum
 from typing import List, Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
+
+LEGACY_MOVEMENTS = {
+    "Mão Direita": "right_hand",
+    "Mão Esquerda": "left_hand",
+    "Bilateral Simultâneo": "bilateral_simultaneous",
+    "Misto": "mixed",
+    "Unilateral": "right_hand",
+    "Bilateral": "alternating",
+}
 
 
 class ExperimentStatus(str, Enum):
@@ -69,8 +78,15 @@ class ExperimentConfig(BaseModel):
     pulse_prep: PulseConfig = PulseConfig()
     pulse_task: PulseConfig = PulseConfig()
 
-    movement_type: str = "Unilateral"
+    movement_type: str = "right_hand"
     mixed_task_types: List[str] = []
+
+    @field_validator("movement_type", "mixed_task_types")
+    @classmethod
+    def normalize_movements(cls, value):
+        if isinstance(value, list):
+            return [LEGACY_MOVEMENTS.get(item, item) for item in value]
+        return LEGACY_MOVEMENTS.get(value, value)
 
     # TMS intensity (0-100% MSO)
     tms_intensity: int = 50

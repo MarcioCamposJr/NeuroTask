@@ -98,27 +98,27 @@ def generate_sequence(
 ):
     """Generate sequence of task stimulus codes (1, 2, 3)."""
     type_to_stimulus = {
-        "Mão Direita": 1,
-        "Mão Esquerda": 2,
-        "Bilateral Simultâneo": 3,
+        "right_hand": 1,
+        "left_hand": 2,
+        "bilateral_simultaneous": 3,
     }
 
     if seed is not None:
         random.seed(seed)
 
-    if movement_type == "Misto" and mixed_types and len(mixed_types) > 0:
+    if movement_type == "mixed" and mixed_types and len(mixed_types) > 0:
         codes = [type_to_stimulus[t] for t in mixed_types if t in type_to_stimulus]
         if not codes:
             codes = [1]
         sequence = [random.choice(codes) for _ in range(num_trials)]
-    elif movement_type in ("Unilateral", "Mão Direita"):
+    elif movement_type == "right_hand":
         sequence = [1] * num_trials
-    elif movement_type == "Bilateral":
+    elif movement_type == "alternating":
         pattern = [1, 2]
         sequence = (pattern * ((num_trials // len(pattern)) + 1))[:num_trials]
-    elif movement_type == "Bilateral Simultâneo":
+    elif movement_type == "bilateral_simultaneous":
         sequence = [3] * num_trials
-    elif movement_type == "Mão Esquerda":
+    elif movement_type == "left_hand":
         sequence = [2] * num_trials
     else:
         sequence = [1] * num_trials

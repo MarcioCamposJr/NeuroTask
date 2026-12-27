@@ -1,4 +1,4 @@
-export function updateStatusIndicator(indicatorElement, textElement, isConnected, connectedText, disconnectedText, errorText = 'Erro') {
+export function updateStatusIndicator(indicatorElement, textElement, isConnected, connectedText, disconnectedText, errorText = 'Error') {
     if (isConnected === true) {
         indicatorElement.classList.add('connected');
         indicatorElement.classList.remove('error');
@@ -30,7 +30,7 @@ export async function fetchAndPopulateDropdown(url, selectElement, valueKey, tex
             selectElement.appendChild(option);
         });
     } catch (error) {
-        console.error(`Erro ao buscar portas de ${url}:`, error);
+        console.error(`Failed to load ports from ${url}:`, error);
     }
 }
 
@@ -51,12 +51,12 @@ export async function handleDeviceConnection(url, config, indicatorElement, text
         const result = await response.json();
         const isConnected = result.is_connected !== undefined ? result.is_connected : result; // Handle both boolean and object with is_connected
 
-        updateStatusIndicator(indicatorElement, textElement, isConnected, connectedText, disconnectedText, 'Falha na conexão');
+        updateStatusIndicator(indicatorElement, textElement, isConnected, connectedText, disconnectedText, 'Connection failed');
         return isConnected;
 
     } catch (error) {
-        console.error(`Erro ao conectar: ${url}`, error);
-        updateStatusIndicator(indicatorElement, textElement, null, connectedText, disconnectedText, 'Erro');
+        console.error(`Connection failed: ${url}`, error);
+        updateStatusIndicator(indicatorElement, textElement, null, connectedText, disconnectedText, 'Error');
         return false;
     }
 }
@@ -85,8 +85,8 @@ export async function checkDeviceStatus(url, indicatorElement, textElement, conn
         }
         return connectionStatus;
     } catch (error) {
-        console.error(`Erro ao verificar conexão: ${url}`, error);
-        updateStatusIndicator(indicatorElement, textElement, null, connectedText, disconnectedText, 'Erro');
+        console.error(`Connection check failed: ${url}`, error);
+        updateStatusIndicator(indicatorElement, textElement, null, connectedText, disconnectedText, 'Error');
         return { is_connected: false };
     }
 }
