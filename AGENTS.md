@@ -13,6 +13,11 @@ the execution flow and the distinction between current and planned features.
   workflow, alternatives, trade-offs and compatibility implications.
 - Start focused branches from updated `dev`. Use Conventional Commits and
   target `dev` for feature PRs. Reserve `master` for stable releases.
+- Give each commit one purpose that reviewers can verify and revert as a unit.
+  Keep the change with its required caller updates, tests and fixtures.
+  Separate unrelated cleanup, formatting and refactors from behavior changes.
+- Review the staged diff and run relevant checks before each commit. Keep
+  intermediate commits working. One commit is enough for a single focused PR.
 - Summarize the motivation, behavior changes, checks and limitations in the PR.
 - Leave merges for explicit maintainer approval.
 
