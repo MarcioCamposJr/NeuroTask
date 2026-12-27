@@ -1,11 +1,13 @@
 import asyncio
 import json
 import random
-from unittest.mock import AsyncMock, Mock, call
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastapi import FastAPI
 
+from core import engine
+from experiments import PARADIGMS
 from experiments import finger_tapping as task
 from hardware.navigation.interface import NavigationSystem
 from hardware.tms.interface import TMSDevice
@@ -24,9 +26,9 @@ def session(monkeypatch):
     app.state.trigger = markers
     app.state.navigation = Mock(spec_set=NavigationSystem)
     app.state.navigation.is_connected.return_value = False
-    monkeypatch.setattr(task.websocket_helpers, "broadcast_state", display)
+    monkeypatch.setattr(engine.websocket_helpers, "broadcast_state", display)
     # Advance one full phase per tick without waiting for wall time.
-    monkeypatch.setattr(task, "elepesed_time", AsyncMock(return_value=(0, 0)))
+    monkeypatch.setattr(engine, "elepesed_time", AsyncMock(return_value=(0, 0)))
 
     return app, markers, app.state.tms.single_pulse, display
 
@@ -44,27 +46,32 @@ def test_seeded_mixed_session_without_tms(session):
     assert not config.pulse_prep.enabled
     assert not config.pulse_task.enabled
 
-    sequence = task.generate_sequence(
-        config.movement_type,
-        config.num_trials,
-        config.mixed_task_types,
-        config.randomize,
-        config.seed,
-    )
-    assert sequence == [2, 3, 1, 3, 1, 1]
+    run = PARADIGMS[config.task_type](config)
 
     app, markers, pulse, display = session
-    asyncio.run(task.start_exp(config, sequence, app))
+    events = []
+
+    def show(app, payload):
+        events.append(json.loads(payload)["p"])
+        return True
+
+    display.side_effect = show
+    markers.pulse_default_trigger.side_effect = lambda code: events.append(code)
+    asyncio.run(run(app))
 
     frames = [json.loads(c.args[1]) for c in display.await_args_list]
-    assert [frame["p"] for frame in frames] == ["rest", "prep", "task"] * 6 + [
-        "finished"
+    assert [frame["t"] for frame in frames if frame["p"] == "task"] == [
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
     ]
-    assert [frame["t"] for frame in frames if frame["p"] == "task"] == sequence
-    expected = [1, 2, 4, 1, 2, 5, 1, 2, 3, 1, 2, 5, 1, 2, 3, 1, 2, 3]
-    assert markers.pulse_default_trigger.call_args_list == [
-        call(code=c) for c in expected
-    ]
+    expected = []
+    for task_marker in [4, 5, 3, 5, 3, 3]:
+        expected.extend(["rest", 1, 2, "prep", "task", task_marker])
+    assert events == expected + ["finished"]
     markers.pulse_tms_trigger.assert_not_called()
     pulse.assert_not_called()
     assert not app.state.experiment["is_running"]
@@ -92,12 +99,12 @@ def test_cancel_while_paused_stops_before_preparation(session, monkeypatch, reas
         None if reason == "awaiting_observation" else False
     )
     display.side_effect = pause_on_rest
-    monkeypatch.setattr(task.asyncio, "sleep", cancel_during_pause)
+    monkeypatch.setattr(engine.asyncio, "sleep", cancel_during_pause)
     asyncio.run(task.start_exp(ExperimentConfig(num_trials=2), [1, 2], app))
 
     assert state["status"] == ExperimentStatus.canceled
     assert not state["is_running"]
-    task.elepesed_time.assert_not_awaited()
+    engine.elepesed_time.assert_not_awaited()
     markers.pulse_default_trigger.assert_called_once_with(code=1)
     pulse.assert_not_called()
     assert [json.loads(c.args[1])["p"] for c in display.await_args_list] == [
