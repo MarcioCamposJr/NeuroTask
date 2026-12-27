@@ -1,7 +1,11 @@
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import serial
+from serial.tools import list_ports
+
+from models.trigger_models import TriggerConnection
 
 
 class ArduinoConnection:
@@ -14,7 +18,17 @@ class ArduinoConnection:
         self.lock = threading.Lock()
         self.executor = ThreadPoolExecutor(max_workers=2)
 
-    def connect(self, port, baudrate, port_name):
+    def available_ports(self) -> list[str]:
+        return [port.description for port in list_ports.comports()]
+
+    def connect(self, port: str, baudrate: int) -> bool:
+        match = re.search(r"COM\d+", port)
+        if not match:
+            return False
+        self._connect(match.group(), baudrate, port)
+        return self.arduino_connected
+
+    def _connect(self, port, baudrate, port_name):
         try:
             self.device = serial.Serial(port, str(baudrate), timeout=1)
             self.arduino_connected = True
@@ -37,6 +51,12 @@ class ArduinoConnection:
             print("Arduino Disconnected")
         else:
             print("Arduino is not connected")
+
+    def pulse_default_trigger(self, code: int | None = None) -> None:
+        self.send_to_arduino("SINGLE" if code is None else str(code))
+
+    def pulse_tms_trigger(self, code: int | None = None) -> None:
+        self.send_to_arduino("SINGLE_TMS" if code is None else str(code))
 
     def send_to_arduino(self, message):
         """Send a message to Arduino using a thread from the pool."""
@@ -69,7 +89,7 @@ class ArduinoConnection:
         except serial.SerialException:
             self.arduino_connected = False
 
-    async def check_connection(self):
+    async def status(self) -> TriggerConnection:
         if self.device is not None:
             if not self.device.is_open:
                 self.arduino_connected = False
@@ -79,4 +99,9 @@ class ArduinoConnection:
                 except serial.SerialException:
                     self.arduino_connected = False
                 if not self.arduino_connected:
-                    self.connect(self.port, self.baudrate, self.port_name)
+                    self._connect(self.port, self.baudrate, self.port_name)
+        return TriggerConnection(
+            is_connected=self.arduino_connected,
+            boudrate=self.baudrate,
+            port_name=self.port_name,
+        )
