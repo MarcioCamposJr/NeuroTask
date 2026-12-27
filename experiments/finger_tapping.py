@@ -189,7 +189,7 @@ async def _run_phase(
 
     while remaining > 0 and exp["status"] != ExperimentStatus.canceled:
         while exp["status"] == ExperimentStatus.paused or (
-            navigation.navigation.is_connected() and not navigation.on_taget()
+            navigation.navigation.is_connected() and not navigation.navigation.is_on_target()
         ):
             await asyncio.sleep(SLEEP_INTERVAL)
             if exp["status"] == ExperimentStatus.canceled:
@@ -254,7 +254,7 @@ async def _run_prep_phase(
         if exp["status"] == ExperimentStatus.canceled:
             return
         while exp["status"] == ExperimentStatus.paused or (
-            navigation.navigation.is_connected() and not navigation.on_taget()
+            navigation.navigation.is_connected() and not navigation.navigation.is_on_target()
         ):
             await asyncio.sleep(SLEEP_INTERVAL)
             if exp["status"] == ExperimentStatus.canceled:

@@ -4,8 +4,10 @@ from collections import deque
 
 import socketio
 
+from models.navigation import NavigationConnectionConfig, NavigationStatus
 
-class NavigationMessaging:
+
+class InVesaliusNavigation:
     def __init__(self, history_size=10, remote_host=""):
         self.__remote_host = remote_host
         self.__connected = False
@@ -33,7 +35,11 @@ class NavigationMessaging:
                 with self.__lock:
                     self.__coil_at_target_history.append(state)
 
-    async def try_connect(self, remote_host):
+    async def connect(self, config: NavigationConnectionConfig) -> bool:
+        remote_host = f"http://{config.address}:{config.port}"
+        if remote_host == self.__remote_host:
+            return self.__connected
+        self.disconnect()
         self.__remote_host = remote_host
         try:
             self.__sio.connect(self.__remote_host, wait_timeout=1)
@@ -49,20 +55,29 @@ class NavigationMessaging:
         except Exception as e:
             print(f"An unexpected error occurred during connection: {e}")
             self.__connected = False
-
-    def get_coil_at_target(self):
-        with self.__lock:
-            if not self.__coil_at_target_history:
-                return False
-            return all(list(self.__coil_at_target_history))
-
-    def get_host(self):
-        return self.__remote_host
-
-    def is_connected(self):
         return self.__connected
 
-    def disconnect(self):
+    def is_on_target(self) -> bool | None:
+        with self.__lock:
+            if not self.__connected or not self.__coil_at_target_history:
+                return None
+            return all(self.__coil_at_target_history)
+
+    def is_connected(self) -> bool:
+        return self.__connected
+
+    def status(self) -> NavigationStatus:
+        if not self.__connected:
+            return NavigationStatus(is_connected=False, is_on_target=False)
+        address, port = self.__remote_host.removeprefix("http://").rsplit(":", 1)
+        return NavigationStatus(
+            is_connected=True,
+            is_on_target=self.is_on_target() is True,
+            address=address,
+            port=int(port),
+        )
+
+    def disconnect(self) -> None:
         if self.__connected:
             self.__sio.disconnect()
             print("Disconnected from navigation system.")
