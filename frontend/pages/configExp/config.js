@@ -4,6 +4,7 @@ import { initializeProtocol } from './protocol.js';
 
 const TASK_CONFIG = [
     { id: 'finger_tapping', name: 'Finger Tapping', hasMovementTypes: true },
+    { id: 'motor_imagery', name: 'Motor Imagery' },
     { id: 'resting_state', name: 'Resting State' },
 ];
 
@@ -47,7 +48,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                 btn.classList.add('selected');
                 const resting = task.id === 'resting_state';
                 document.getElementById('resting-settings').hidden = !resting;
-                document.querySelector('.diagram-section').hidden = resting;
+                const imagery = task.id === 'motor_imagery';
+                document.getElementById('imagery-settings').hidden = !imagery;
+                document.querySelector('.diagram-section').hidden = resting || imagery;
+                document.getElementById('trigger-config-btn').hidden = resting || imagery;
+                numTrials.min = numTrials.step = imagery ? 2 : 1;
                 numTrials.closest('.inline-field').hidden = resting;
                 randomizeToggle.closest('.inline-field').hidden = resting;
                 seedGroup.hidden = resting;

@@ -1,4 +1,5 @@
 from enum import Enum
+from math import isfinite
 from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -80,10 +81,21 @@ class ExperimentConfig(BaseModel):
         if self.task_type == "resting_state":
             if not self.resting_block or self.num_trials != 1:
                 raise ValueError("Resting state requires one configured block")
+        if self.task_type == "motor_imagery":
+            if self.num_trials % 2:
+                raise ValueError("Balanced imagery requires an even trial count")
+            for phase in (self.rest, self.prep, self.task):
+                if (
+                    not isfinite(phase.duration_seconds)
+                    or phase.duration_seconds <= 0
+                    or phase.jitter_seconds
+                ):
+                    raise ValueError("Imagery phases require positive fixed durations")
+        if self.task_type in ("motor_imagery", "resting_state"):
             if any(
                 p.enabled for p in (self.pulse_rest, self.pulse_prep, self.pulse_task)
             ):
-                raise ValueError("Resting state supports EEG only")
+                raise ValueError("This paradigm supports EEG only")
         return self
 
     randomize: bool = False

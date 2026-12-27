@@ -1,7 +1,7 @@
 # NeuroTask
 
-NeuroTask is a FastAPI application for EEG and TMS-EEG research. It currently
-runs a finger tapping protocol with randomized conditions, configurable phases,
+NeuroTask is a FastAPI application for EEG and TMS-EEG research. It supports resting EEG, motor imagery and
+a finger tapping protocol with randomized conditions, configurable phases,
 participant cues and operator monitoring. Existing integrations cover MagVenture,
 InVesalius and Arduino/ESP32 markers. Additional paradigms and vendor adapters
 are planned in the [architecture guide](docs/architecture.md).
@@ -93,3 +93,14 @@ that may have been canceled. `events.tsv` timestamps software requests in
 seconds since session initialization on a monotonic clock. It does not
 confirm physical events. A missing terminal event or sequence indicates
 an incomplete run. Keep these records private and back them up separately.
+
+## Motor Imagery
+
+This EEG-only template uses an even number of trials, alternating right and
+left unless shuffled. A central cross (marker 1) precedes a directional
+arrow (right 3, left 4). Imagine the indicated hand tapping only while the
+neutral ring is visible (right 8, left 9). Stop at the next cross or blank
+screen. Practice the instructions before recording. Durations are editable
+examples. Check stimulus geometry on the participant display and review
+cue-related activity separately from the imagery interval. The software
+does not verify whether a participant moved.
