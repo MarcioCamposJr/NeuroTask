@@ -2,9 +2,11 @@
 
 ## Current execution flow
 
-1. FastAPI serves the configuration page from `pages/configExp/`.
+1. FastAPI serves the configuration page from `frontend/pages/configExp/`.
    The HTML defines controls, CSS styles them and `config.js` listens for
    changes and builds the JSON request for `POST /set-config`.
+   The static mounts map `/static`, `/assets` and `/utils` to `frontend/pages`,
+   `frontend/assets` and `frontend/shared` respectively.
 2. FastAPI validates the request against `models/experiment.py`.
    The route in `api/experiment_config.py` writes defaults,
    generates the sequence and schedules execution in the background.

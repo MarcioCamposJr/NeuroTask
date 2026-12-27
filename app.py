@@ -22,9 +22,9 @@ app.state.experiment = {
 
 clients: set[WebSocket] = set()
 
-app.mount("/static", StaticFiles(directory="pages"), name="static")
-app.mount("/utils", StaticFiles(directory="utils"), name="utils")
-app.mount("/assets", StaticFiles(directory="assets"), name="assets")
+app.mount("/static", StaticFiles(directory="frontend/pages"), name="static")
+app.mount("/utils", StaticFiles(directory="frontend/shared"), name="utils")
+app.mount("/assets", StaticFiles(directory="frontend/assets"), name="assets")
 
 app.include_router(router_pages)
 app.include_router(config_routers)
