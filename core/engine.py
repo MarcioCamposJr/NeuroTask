@@ -54,9 +54,24 @@ async def run_trials(
     exp["time_remaining"] = 0
     exp["exp_start_time"] = time()
 
+    recording = getattr(app.state, "recording", None)
     total_remaining = total_seconds
     for idx, phases in enumerate(trials):
         exp["current_step"] = idx
+        if recording:
+            recording.sequence.append(
+                [
+                    {
+                        "phase": p.stimulus.phase,
+                        "target": p.stimulus.target,
+                        "visual": p.stimulus.visual,
+                        "duration_seconds": p.duration_seconds,
+                        "marker": p.marker,
+                    }
+                    for p in phases
+                ]
+            )
+            recording.stream.flush()
         for phase in phases:
             if phase.duration_seconds > 0:
                 total_remaining = await _run_phase(
@@ -78,12 +93,15 @@ async def _run_phase(
     app: FastAPI, phase: Phase, total_remaining: float, tms_trigger_code: int
 ):
     exp = app.state.experiment
+    recording = getattr(app.state, "recording", None)
     navigation = app.state.navigation
     trigger = app.state.trigger
     duration = phase.duration_seconds
     stimulus = phase.stimulus
 
     if phase.marker_before_display:
+        if recording:
+            recording.event("marker_requested", phase, phase.marker)
         trigger.pulse_default_trigger(code=phase.marker)
         fire_times = _compute_fire_times(phase.pulses, exp.get("tms", False))
     else:
@@ -97,6 +115,8 @@ async def _run_phase(
         target=stimulus.target,
     )
     payload = websocket_helpers.build_payload(stimulus)
+    if recording:
+        recording.event("display_requested", phase)
     ready = await websocket_helpers.broadcast_state(app, payload)
     if not phase.marker_before_display:
         while not ready and not exp["trigger"]:
@@ -105,6 +125,8 @@ async def _run_phase(
             _, total_remaining = await elepesed_time(
                 SLEEP_INTERVAL, duration, total_remaining
             )
+        if recording:
+            recording.event("marker_requested", phase, phase.marker)
         trigger.pulse_default_trigger(code=phase.marker)
         fire_times = _compute_fire_times(phase.pulses, exp.get("tms", False))
 
@@ -132,7 +154,11 @@ async def _run_phase(
             active_elapsed = duration - remaining
             if active_elapsed >= fire_times[fired_count]:
                 if exp["status"] != ExperimentStatus.canceled:
+                    if recording:
+                        recording.event("tms_marker_requested", phase, tms_trigger_code)
                     trigger.pulse_tms_trigger(code=tms_trigger_code)
+                    if recording:
+                        recording.event("pulse_requested", phase)
                     await asyncio.shield(app.state.tms.single_pulse())
                     fired_count += 1
     return total_remaining

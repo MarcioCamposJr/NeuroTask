@@ -8,6 +8,7 @@ from fastapi import (
 )
 
 from core.protocol import load_defaults, save_defaults
+from core.session import Session
 from experiments import PARADIGMS
 from models import experiment
 
@@ -38,8 +39,19 @@ async def set_config(
             raise HTTPException(status_code=422, detail="Unsupported task_type")
         run = prepare(config)
         save_defaults(config)
-        background_tasks.add_task(run, request.app)
-        return {"message": "Experiment started in the background"}
+        session = Session(config, request.app)
+        request.app.state.experiment.update(
+            is_running=True,
+            status=experiment.ExperimentStatus.running,
+            current_step=0,
+            total_trial=config.num_trials,
+        )
+        background_tasks.add_task(session.execute, run, request.app)
+        return {
+            "message": "Experiment started in the background",
+            "session_id": session.path.name,
+        }
+    raise HTTPException(409, "A session is already running")
 
 
 @config_routers.get("/state-exp")
@@ -87,9 +99,13 @@ async def set_experiment_status(status: experiment.StatusPayload, request: Reque
             and request.app.state.experiment["status"]
             == experiment.ExperimentStatus.paused
         ):
+            if request.app.state.recording:
+                request.app.state.recording.event("resume_requested")
             request.app.state.experiment["status"] = experiment.ExperimentStatus.running
             return
 
+        if request.app.state.recording:
+            request.app.state.recording.event(status.value + "_requested")
         request.app.state.experiment["status"] = status
 
 

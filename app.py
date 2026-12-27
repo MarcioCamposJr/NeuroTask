@@ -16,6 +16,7 @@ from hardware.triggers.arduino import ArduinoConnection
 from hardware.triggers.interface import TriggerDevice
 
 app = FastAPI()
+app.state.recording = None
 tms_drivers = {"magventure": MagVentureTMS}
 trigger_drivers = {"arduino": ArduinoConnection}
 navigation_drivers = {"invesalius": InVesaliusNavigation}

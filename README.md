@@ -82,3 +82,14 @@ participant beforehand and signals the end. Confirm the condition and marker
 before each run. The defaults are examples. Review duration, viewing distance,
 display luminance and acquisition markers locally. The screen does not verify
 eye closure. This paradigm schedules no TMS pulses.
+
+## Session records
+
+Each run creates an ignored `sessions/<UTC timestamp>-<random ID>/` folder.
+`protocol.json` captures the submitted settings and `hardware.json` captures
+software versions, configured adapters and initial state. `sequence.json`
+contains trials generated up to termination, including scheduled phases
+that may have been canceled. `events.tsv` timestamps software requests in
+seconds since session initialization on a monotonic clock. It does not
+confirm physical events. A missing terminal event or sequence indicates
+an incomplete run. Keep these records private and back them up separately.
