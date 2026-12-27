@@ -52,3 +52,10 @@ Verify timing independently if your analysis depends on physical stimulus onset.
 Start a focused branch from the latest `dev` and open a pull request against
 `dev`. See [development guidelines](AGENTS.md). Keep local settings and
 research session data out of version control.
+
+Run `uv run --locked pytest` from the repository root. Tests must run without
+physical equipment.
+
+Check Python changes with `uv run --locked ruff check` and
+`uv run --locked ruff format --check`. Both accept file paths for focused
+reviews. Keep unrelated formatting changes in separate commits.

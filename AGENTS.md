@@ -30,8 +30,13 @@ the execution flow and the distinction between current and planned features.
 - Keep modules focused. Review Python and JS files over 300 lines, HTML
   over 350, CSS over 500 and functions over 50. Split by responsibility
   when it improves readability. Exclude generated files and data.
-- Add a regression test or small self-check for nontrivial changes.
-  Simulate equipment in automated tests. Keep physical devices disconnected
+- Focus automated tests on core workflows and safety-critical behavior.
+  Before adding a test, inspect existing coverage. Reuse an existing test
+  when it already covers the change, or extend it for related cases.
+  Add a separate test only for a distinct, important scenario.
+- For minor edits, run relevant existing checks or verify the change directly.
+  Avoid dedicated tests for cosmetic changes or implementation details.
+- Simulate equipment in automated tests. Keep physical devices disconnected
   from test code. Distinguish simulated checks from hardware validation.
 - Use uv for dependency management. Check metadata changes with
   `uv lock --check`. Keep documentation aligned with supported features.
