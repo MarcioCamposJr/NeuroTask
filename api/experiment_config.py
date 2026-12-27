@@ -1,8 +1,15 @@
 import json
 
-from fastapi import APIRouter, BackgroundTasks, Request, WebSocket, WebSocketDisconnect
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    HTTPException,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
 
-from experiments.finger_tapping import generate_sequence, start_exp
+from experiments import PARADIGMS
 from models import experiment
 
 config_routers = APIRouter()
@@ -85,17 +92,12 @@ async def set_config(
     background_tasks: BackgroundTasks,
 ):
     if not request.app.state.experiment["is_running"]:
-        # Persist config so it survives across sessions
+        prepare = PARADIGMS.get(config.task_type)
+        if prepare is None:
+            raise HTTPException(status_code=422, detail="Unsupported task_type")
+        run = prepare(config)
         _save_config_to_file(config)
-
-        sequence = generate_sequence(
-            config.movement_type,
-            config.num_trials,
-            config.mixed_task_types,
-            config.randomize,
-            config.seed,
-        )
-        background_tasks.add_task(start_exp, config, sequence, request.app)
+        background_tasks.add_task(run, request.app)
         return {"message": "Experiment started in the background"}
 
 

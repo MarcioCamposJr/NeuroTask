@@ -1,4 +1,5 @@
 import random
+from functools import partial
 
 from fastapi import FastAPI
 
@@ -17,6 +18,17 @@ STIMULUS_TO_TRIGGER_KEY = {
     2: "task_left",
     3: "task_bilateral",
 }
+
+
+def prepare(config: ExperimentConfig):
+    sequence = generate_sequence(
+        config.movement_type,
+        config.num_trials,
+        config.mixed_task_types,
+        config.randomize,
+        config.seed,
+    )
+    return partial(start_exp, config, sequence)
 
 
 async def start_exp(config: ExperimentConfig, sequence: list[int], app: FastAPI):

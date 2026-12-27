@@ -7,6 +7,7 @@ import pytest
 from fastapi import FastAPI
 
 from core import engine
+from experiments import PARADIGMS
 from experiments import finger_tapping as task
 from hardware.navigation.interface import NavigationSystem
 from hardware.tms.interface import TMSDevice
@@ -45,14 +46,7 @@ def test_seeded_mixed_session_without_tms(session):
     assert not config.pulse_prep.enabled
     assert not config.pulse_task.enabled
 
-    sequence = task.generate_sequence(
-        config.movement_type,
-        config.num_trials,
-        config.mixed_task_types,
-        config.randomize,
-        config.seed,
-    )
-    assert sequence == [2, 3, 1, 3, 1, 1]
+    run = PARADIGMS[config.task_type](config)
 
     app, markers, pulse, display = session
     events = []
@@ -63,10 +57,17 @@ def test_seeded_mixed_session_without_tms(session):
 
     display.side_effect = show
     markers.pulse_default_trigger.side_effect = lambda code: events.append(code)
-    asyncio.run(task.start_exp(config, sequence, app))
+    asyncio.run(run(app))
 
     frames = [json.loads(c.args[1]) for c in display.await_args_list]
-    assert [frame["t"] for frame in frames if frame["p"] == "task"] == sequence
+    assert [frame["t"] for frame in frames if frame["p"] == "task"] == [
+        2,
+        3,
+        1,
+        3,
+        1,
+        1,
+    ]
     expected = []
     for task_marker in [4, 5, 3, 5, 3, 3]:
         expected.extend(["rest", 1, 2, "prep", "task", task_marker])

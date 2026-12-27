@@ -8,9 +8,14 @@
    The static mounts map `/static`, `/assets` and `/utils` to `frontend/pages`,
    `frontend/assets` and `frontend/shared` respectively.
 2. FastAPI validates the request against `models/experiment.py`.
-   The route in `api/experiment_config.py` writes defaults,
-   generates the sequence and schedules execution in the background.
-3. `experiments/finger_tapping.py` runs rest, preparation and task phases.
+   The route looks up `task_type` in `experiments.PARADIGMS`. An unsupported
+   task returns HTTP 422 before defaults are written. A registered preparation
+   function returns an async callable that FastAPI runs in the background.
+3. `experiments/finger_tapping.py` defines the sequence, cues and marker codes.
+   It builds one trial at a time to preserve the order of jitter draws.
+   `core/engine.py` executes each list of phases, skipping zero durations.
+   Preparation sends its marker before display. Other phases send it after
+   the display handshake. This ordering does not measure physical onset.
    It uses `app.state.trigger` for EEG markers and `app.state.navigation`
    for coil tracking and `app.state.tms` for stimulator commands.
 4. WebSocket messages update the participant display. The monitor reads
@@ -67,8 +72,8 @@ It does not confirm connection, arming or delivery of a physical pulse.
 
 ## Planned extension points
 
-- Paradigms generate trials and phases. A shared engine will handle execution,
-  cancellation and pause. Participant rendering will consume stimulus descriptions.
+- Register each new paradigm's preparation function in `experiments/__init__.py`.
+  Reuse `run_trials` for pause, cancellation, timing and device coordination.
 - Preserve existing JSON compatibility when replacing Portuguese condition
   keys with stable English identifiers. Keep the original display text.
 - Record requested events separately from measured events. A command timestamp
