@@ -4,6 +4,7 @@ import { initializeProtocol } from './protocol.js';
 
 const TASK_CONFIG = [
     { id: 'finger_tapping', name: 'Finger Tapping', hasMovementTypes: true },
+    { id: 'resting_state', name: 'Resting State' },
 ];
 
 // ===== STATE =====
@@ -22,6 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const numTrials = document.getElementById('num-trials');
     const randomizeToggle = document.getElementById('randomize-toggle');
     const seedGroup = document.getElementById('seed-group');
+    const seedValue = document.getElementById('seed-value');
     const trialCountDisplay = document.getElementById('trial-count-display');
 
     // ===== HEADER CONTROLS =====
@@ -43,6 +45,12 @@ document.addEventListener('DOMContentLoaded', async () => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.task-button').forEach(b => b.classList.remove('selected'));
                 btn.classList.add('selected');
+                const resting = task.id === 'resting_state';
+                document.getElementById('resting-settings').hidden = !resting;
+                document.querySelector('.diagram-section').hidden = resting;
+                numTrials.closest('.inline-field').hidden = resting;
+                randomizeToggle.closest('.inline-field').hidden = resting;
+                seedGroup.hidden = resting;
             });
             taskListContainer.appendChild(btn);
         });

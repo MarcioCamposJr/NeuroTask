@@ -1,5 +1,10 @@
 document.addEventListener('DOMContentLoaded', ()=>{
-    const handleStimulus = (isRunning, instruction, phase, target) => {
+    const handleStimulus = (isRunning, instruction, phase, target, visual = 'hands') => {
+        const cue = document.getElementById('cue');
+        document.querySelector('.hands-container').hidden = visual !== 'hands';
+        cue.hidden = visual === 'hands' || visual === 'blank';
+        cue.className = visual;
+        if (visual !== 'hands') return;
         const handLeft = document.getElementById('hand-left');
         const handRight = document.getElementById('hand-right');
         const cross = document.getElementById('focus-cross');
@@ -27,11 +32,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
         }
     };
 
+    let revision = 0;
     const updateStimulus = async() => {
         try {
+            const current = revision;
             const response = await fetch('/stimulus-exp');
             const data = await response.json();
-            handleStimulus(data.is_running, data.instruction, data.phase, data.target);
+            if (current !== revision) return;
+            handleStimulus(data.is_running, data.instruction, data.phase, data.target, data.visual);
         } catch (error) {
             console.error("Failed to load stimulus:", error);
         }
@@ -41,13 +49,14 @@ document.addEventListener('DOMContentLoaded', ()=>{
         const proto = location.protocol === 'https:' ? 'wss' : 'ws';
         console.log(`${proto}://${location.host}/ws/stimulus`);
         const ws = new WebSocket(`${proto}://${location.host}/ws/stimulus`);
+        ws.onopen = updateStimulus;
         ws.onmessage = (ev) => {
-            const { r, c, i, p, t } = JSON.parse(ev.data);
-            handleStimulus(r, i, p, t);
+            revision++;
+            const { r, i, p, t, v } = JSON.parse(ev.data);
+            handleStimulus(r, i, p, t, v);
             ws.send(JSON.stringify({trigger: true}));
         };
         ws.onclose = () => setTimeout(connect, 500);
     }
     connect();
-    updateStimulus();
 });

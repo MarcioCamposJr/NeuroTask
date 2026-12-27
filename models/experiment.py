@@ -1,7 +1,7 @@
 from enum import Enum
-from typing import List, Optional
+from typing import List, Literal, Optional
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 LEGACY_MOVEMENTS = {
     "Mão Direita": "right_hand",
@@ -62,11 +62,30 @@ class TriggerCodes(BaseModel):
     tms_pulse: int = 10
 
 
+class RestingBlock(BaseModel):
+    condition: Literal["eyes_open", "eyes_closed"]
+    duration_seconds: float = Field(gt=0, allow_inf_nan=False)
+    marker: int = Field(ge=1, le=15)
+
+
 class ExperimentConfig(BaseModel):
     """Generic experiment protocol configuration."""
 
     task_type: str = "finger_tapping"
-    num_trials: int = 10
+    resting_block: RestingBlock | None = None
+    num_trials: int = Field(10, ge=1)
+
+    @model_validator(mode="after")
+    def check_paradigm(self):
+        if self.task_type == "resting_state":
+            if not self.resting_block or self.num_trials != 1:
+                raise ValueError("Resting state requires one configured block")
+            if any(
+                p.enabled for p in (self.pulse_rest, self.pulse_prep, self.pulse_task)
+            ):
+                raise ValueError("Resting state supports EEG only")
+        return self
+
     randomize: bool = False
     seed: Optional[int] = None
 
@@ -115,6 +134,7 @@ class ExperimentStimulus(BaseModel):
     color: str
     instruction: str
     phase: str = "rest"
+    visual: str = "hands"
     target: int = 0  # 1=Right, 2=Left, 3=Bilateral
 
 

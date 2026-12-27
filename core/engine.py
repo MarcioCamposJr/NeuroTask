@@ -67,6 +67,7 @@ async def run_trials(
         if exp["status"] == ExperimentStatus.canceled:
             break
 
+    exp.update(finished.model_dump())
     await websocket_helpers.broadcast_state(
         app, websocket_helpers.build_payload(finished)
     )
@@ -89,6 +90,7 @@ async def _run_phase(
         exp["trigger"] = False
 
     exp.update(
+        visual=stimulus.visual,
         color=stimulus.color,
         instruction=stimulus.instruction,
         phase=stimulus.phase,

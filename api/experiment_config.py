@@ -73,6 +73,7 @@ async def get_stimulus(request: Request):
         color=exp_state.get("color", "gray"),
         instruction=exp_state.get("instruction", ""),
         phase=exp_state.get("phase", "rest"),
+        visual=exp_state.get("visual", "hands"),
         target=exp_state.get("target", 0),
     )
 

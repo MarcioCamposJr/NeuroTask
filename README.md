@@ -73,3 +73,12 @@ physical equipment.
 Check Python changes with `uv run --locked ruff check` and
 `uv run --locked ruff format --check`. Both accept file paths for focused
 reviews. Keep unrelated formatting changes in separate commits.
+
+## Resting State
+
+Run a single EEG block with eyes open (steady central fixation, default marker 6)
+or closed (dark background, default marker 7). The operator instructs the
+participant beforehand and signals the end. Confirm the condition and marker
+before each run. The defaults are examples. Review duration, viewing distance,
+display luminance and acquisition markers locally. The screen does not verify
+eye closure. This paradigm schedules no TMS pulses.

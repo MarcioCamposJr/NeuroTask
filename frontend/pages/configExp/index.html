@@ -43,6 +43,16 @@
         </header>
 
         <!-- ===== PROTOCOL DIAGRAM ===== -->
+        <section class="study-settings" id="resting-settings" hidden>
+            <h2>Resting State · EEG only</h2>
+            <label>Condition <select id="rest-condition">
+                <option value="eyes_open">Eyes open · fixation</option>
+                <option value="eyes_closed">Eyes closed · dark screen</option>
+            </select></label>
+            <label>Block (s) <input id="rest-length" type="number" min="0.1" step="0.1" value="60"></label>
+            <label>Onset marker <input id="rest-code" type="number" min="1" max="15" value="6"></label>
+            <p>One block. Instruct the participant before starting. Signal the end verbally for closed eyes. No automatic sound or TMS pulses.</p>
+        </section>
         <section class="diagram-section">
             <div class="diagram-wrapper">
                 <div class="phase-block" data-phase="rest" id="block-rest" tabindex="0">
