@@ -7,6 +7,7 @@ import pytest
 from fastapi import FastAPI
 
 from experiments import finger_tapping as task
+from hardware.navigation.interface import NavigationSystem
 from models.experiment import ExperimentConfig, ExperimentStatus
 
 
@@ -20,7 +21,8 @@ def session(monkeypatch):
     display = AsyncMock(return_value=True)
     monkeypatch.setattr(task, "trigger", markers)
     monkeypatch.setattr(task.tms, "single_pulse", pulse)
-    monkeypatch.setattr(task.navigation.navigation, "is_connected", lambda: False)
+    app.state.navigation = Mock(spec_set=NavigationSystem)
+    app.state.navigation.is_connected.return_value = False
     monkeypatch.setattr(task.websocket_helpers, "broadcast_state", display)
     # Advance one full phase per tick without waiting for wall time.
     monkeypatch.setattr(task, "elepesed_time", AsyncMock(return_value=(0, 0)))
@@ -67,19 +69,27 @@ def test_seeded_mixed_session_without_tms(session):
     assert not app.state.experiment["is_running"]
 
 
-def test_cancel_while_paused_stops_before_preparation(session, monkeypatch):
+@pytest.mark.parametrize("reason", ["operator", "off_target", "awaiting_observation"])
+def test_cancel_while_paused_stops_before_preparation(session, monkeypatch, reason):
     app, markers, pulse, display = session
     state = app.state.experiment
 
     def pause_on_rest(app, payload):
-        if json.loads(payload)["p"] == "rest":
+        if reason == "operator" and json.loads(payload)["p"] == "rest":
             state["status"] = ExperimentStatus.paused
         return True
 
     async def cancel_during_pause(interval):
-        assert state["status"] == ExperimentStatus.paused
+        if reason == "operator":
+            assert state["status"] == ExperimentStatus.paused
+        else:
+            app.state.navigation.is_on_target.assert_called()
         state["status"] = ExperimentStatus.canceled
 
+    app.state.navigation.is_connected.return_value = reason != "operator"
+    app.state.navigation.is_on_target.return_value = (
+        None if reason == "awaiting_observation" else False
+    )
     display.side_effect = pause_on_rest
     monkeypatch.setattr(task.asyncio, "sleep", cancel_during_pause)
     asyncio.run(task.start_exp(ExperimentConfig(num_trials=2), [1, 2], app))
