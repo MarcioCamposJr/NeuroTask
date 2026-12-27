@@ -100,3 +100,15 @@ body {
     }
 }
 
+
+[hidden] { display: none !important; }
+#cue { position: relative; width: 32px; height: 32px; }
+#cue.fixation::before, #cue.fixation::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: #dedede;
+    width: 26px; height: 3px;
+}
+#cue.fixation::after { width: 3px; height: 26px; }

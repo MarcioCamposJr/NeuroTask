@@ -11,6 +11,7 @@ def build_payload(payload: ExperimentStimulus):
             "c": payload.color,
             "i": payload.instruction,
             "p": payload.phase,
+            "v": payload.visual,
             "t": payload.target,
         }
     )

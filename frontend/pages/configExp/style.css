@@ -420,3 +420,10 @@ input:disabled + .slider { background: #2a2a2a; }
     .diagram-wrapper { flex-wrap: wrap; }
     .trigger-codes-grid { grid-template-columns: 1fr; }
 }
+[hidden] { display: none !important; }
+.study-settings { background: var(--surface); padding: 1.5rem; border-radius: 12px; }
+.study-settings h2 { font-size: 1.15rem; margin-bottom: 1rem; }
+.study-settings label { display: inline-flex; gap: .6rem; align-items: center; margin: .4rem 1rem .4rem 0; }
+.study-settings input, .study-settings select { color: inherit; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: .6rem; }
+.study-settings input { width: 6rem; }
+.study-settings p { margin-top: 1rem; color: #bcbcc5; line-height: 1.5; }

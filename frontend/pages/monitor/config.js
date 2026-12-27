@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (data.is_running) {
                 wasRunning = true;
-                trialCounterElement.innerHTML = data.idx_trial;
+                trialCounterElement.textContent = data.idx_trial + 1;
                 trialTimerElement.textContent = formatDuration(data.time_remaining_trial);
                 totalTimeElement.textContent = formatDuration(data.time_remaining);
 
@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     totalTimeElement.textContent = "00:00";
                     if (pollingInterval) {
                         clearInterval(pollingInterval);
-                        console.log("Polling finalizado.");
+                        console.log("Polling stopped.");
                     }
                 }
             }

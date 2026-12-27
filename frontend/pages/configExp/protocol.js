@@ -4,8 +4,17 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
     const randomizeToggle = document.getElementById('randomize-toggle');
     const seedGroup = document.getElementById('seed-group');
     const seedValue = document.getElementById('seed-value');
-    // ===== START =====
+    const condition = document.getElementById('rest-condition');
+    const marker = document.getElementById('rest-code');
+    const length = document.getElementById('rest-length');
+    condition.onchange = () => { marker.value = condition.value === 'eyes_open' ? 6 : 7; };
     function buildConfig() {
+        const taskId = document.querySelector('.task-button.selected').dataset.taskId;
+        if (taskId === 'resting_state') {
+            return {task_type: taskId, num_trials: 1, resting_block: {
+                condition: condition.value, duration_seconds: length.valueAsNumber, marker: marker.valueAsNumber
+            }};
+        }
         const ts = phaseState.task;
         let movementType = 'right_hand';
         const selected = ts.taskTypes || ['right_hand'];
@@ -41,6 +50,13 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
     }
 
     function applyProtocol(data) {
+        document.querySelector(`[data-task-id="${data.task_type}"]`).click();
+        if (data.task_type === 'resting_state') {
+            condition.value = data.resting_block.condition;
+            length.value = data.resting_block.duration_seconds;
+            marker.value = data.resting_block.marker;
+            return;
+        }
         numTrials.value = data.num_trials;
         document.getElementById('tms-intensity').value = data.tms_intensity;
         randomizeToggle.checked = data.randomize;
@@ -57,7 +73,6 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
             };
         }
         phaseState.task.taskTypes = data.mixed_task_types.length ? data.mixed_task_types : [data.movement_type];
-        document.querySelector(`[data-task-id="${data.task_type}"]`).click();
         updateDiagram();
     }
 
@@ -74,7 +89,7 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
             }
             delete data.phases;
         }
-        if (!data.task_type || !data.task || !data.rest || !data.prep) throw Error('Incomplete protocol');
+        if (!data.task_type || (data.task_type !== 'resting_state' && (!data.task || !data.rest || !data.prep))) throw Error('Incomplete protocol');
         const resp = await fetch('/validate-protocol', {
             method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
         });
@@ -90,7 +105,13 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
         catch (error) { alert('Cannot import protocol: ' + error.message); }
         finally { file.value = ''; }
     };
+    function validBlock() {
+        if (document.getElementById('resting-settings').hidden) return true;
+        length.required = marker.required = true;
+        return length.reportValidity() && marker.reportValidity();
+    }
     document.getElementById('export-button').onclick = () => {
+        if (!validBlock()) return;
         const config = buildConfig();
         const link = document.createElement('a');
         link.download = config.task_type + '.json';
@@ -99,6 +120,7 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     };
     startButton.addEventListener('click', async () => {
+        if (!validBlock()) return;
         const config = buildConfig();
         try {
             const resp = await fetch('/set-config', {
