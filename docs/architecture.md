@@ -10,7 +10,7 @@
    generates the sequence and schedules execution in the background.
 3. `experiments/fingertapping.py` runs rest, preparation and task phases.
    It updates application state and calls hardware helpers in `utils/`
-   backed by connections in `components/`.
+   backed by connections in `hardware/`.
 4. WebSocket messages update the participant display. The monitor reads
    experiment state and provides operator controls.
 

@@ -1,6 +1,6 @@
 import re
 
-from components.arduino_connection import ArduinoConnection
+from hardware.arduino_connection import ArduinoConnection
 
 arduino = ArduinoConnection()
 
