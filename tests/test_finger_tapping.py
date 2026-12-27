@@ -7,6 +7,7 @@ import pytest
 from fastapi import FastAPI
 
 from experiments import finger_tapping as task
+from hardware.triggers.interface import TriggerDevice
 from models.experiment import ExperimentConfig, ExperimentStatus
 
 
@@ -15,10 +16,10 @@ def session(monkeypatch):
     monkeypatch.setattr(task, "random", random.Random())
     app = FastAPI()
     app.state.experiment = {"tms": False}
-    markers = Mock()
+    markers = Mock(spec_set=TriggerDevice)
     pulse = AsyncMock()
     display = AsyncMock(return_value=True)
-    monkeypatch.setattr(task, "trigger", markers)
+    app.state.trigger = markers
     monkeypatch.setattr(task.tms, "single_pulse", pulse)
     monkeypatch.setattr(task.navigation.navigation, "is_connected", lambda: False)
     monkeypatch.setattr(task.websocket_helpers, "broadcast_state", display)

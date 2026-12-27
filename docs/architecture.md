@@ -11,8 +11,8 @@
    The route in `api/experiment_config.py` writes defaults,
    generates the sequence and schedules execution in the background.
 3. `experiments/finger_tapping.py` runs rest, preparation and task phases.
-   It updates application state and calls hardware helpers in `utils/`
-   backed by connections in `hardware/`.
+   It updates application state and uses `app.state.trigger` for EEG markers.
+   TMS and navigation still use helpers in `utils/` backed by `hardware/`.
 4. WebSocket messages update the participant display. The monitor reads
    experiment state and provides operator controls.
 
@@ -31,11 +31,23 @@ driver. Expose only required nonsecret defaults to the configuration page.
 Keep configuration, connection and arming separate. Validate required
 capabilities before starting a protocol. EEG-only runs should require no TMS.
 
+## Trigger adapter
+
+`app.py` assigns one Arduino connection to `app.state.trigger`. The trigger
+routes and experiment share this instance. To substitute a compatible device,
+implement `TriggerDevice` in `hardware/triggers/` and select it in `app.py`.
+The current connection UI expects a port and baud rate. The API retains the
+legacy JSON spelling `boudrate`. Other connection types may require UI changes.
+
+The TMS marker records an event request, not a confirmed physical pulse.
+The bundled firmware accepts numeric codes 1–15. The adapter retains the
+legacy uncoded commands for compatibility with older setups.
+
 ## Planned extension points
 
 - Paradigms generate trials and phases. A shared engine will handle execution,
   cancellation and pause. Participant rendering will consume stimulus descriptions.
-- Define small Python Protocol interfaces for TMS, navigation and markers.
+- Define small Python Protocol interfaces for TMS and navigation.
   Start with existing equipment and simulated test doubles. Keep manufacturer
   APIs, connection details and unit conversions inside adapters.
 - Preserve existing JSON compatibility when replacing Portuguese condition

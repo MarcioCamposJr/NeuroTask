@@ -8,8 +8,11 @@ from api.pages import router_pages
 from api.tms_system import tms_routers
 from api.trigger_system import trigger_routers
 from config import settings
+from hardware.triggers.arduino import ArduinoConnection
+from hardware.triggers.interface import TriggerDevice
 
 app = FastAPI()
+app.state.trigger: TriggerDevice = ArduinoConnection()
 
 app.state.experiment = {
     "trial_list": [],

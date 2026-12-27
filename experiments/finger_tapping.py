@@ -12,7 +12,6 @@ from models.experiment import (
 )
 from utils import navigation, tms, websocket_helpers
 from utils.experimental_helpers import elepesed_time
-from utils.trigger import trigger
 
 dict_stimulus = {
     1: {"instruction": "Mão Direita", "color": "green"},
@@ -180,6 +179,7 @@ async def _run_phase(
             _, total_remaining[0] = await elepesed_time(
                 SLEEP_INTERVAL, duration, total_remaining[0]
             )
+    trigger = app.state.trigger
     trigger.pulse_default_trigger(code=trigger_code)
 
     # Compute fire times for each configured pulse
@@ -229,6 +229,7 @@ async def _run_prep_phase(
         return
 
     # Send trigger code for prep phase start
+    trigger = app.state.trigger
     trigger.pulse_default_trigger(code=trigger_code)
 
     fire_times = _compute_fire_times(pulse_config, exp.get("tms", False))
