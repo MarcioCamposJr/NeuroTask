@@ -10,7 +10,7 @@ from models.experiment import (
     ExperimentStimulus,
     PulseConfig,
 )
-from utils import navigation, tms, websocket_helpers
+from utils import tms, websocket_helpers
 from utils.experimental_helpers import elepesed_time
 
 dict_stimulus = {
@@ -153,6 +153,7 @@ async def _run_phase(
     target=0,
 ):
     """Run a timed phase (rest or task) with per-pulse TMS firing."""
+    navigation = app.state.navigation
     exp = app.state.experiment
     if exp["status"] == ExperimentStatus.canceled:
         return
@@ -190,7 +191,7 @@ async def _run_phase(
 
     while remaining > 0 and exp["status"] != ExperimentStatus.canceled:
         while exp["status"] == ExperimentStatus.paused or (
-            navigation.navigation.is_connected() and not navigation.on_taget()
+            navigation.is_connected() and not navigation.is_on_target()
         ):
             await asyncio.sleep(SLEEP_INTERVAL)
             if exp["status"] == ExperimentStatus.canceled:
@@ -224,6 +225,7 @@ async def _run_prep_phase(
     target=0,
 ):
     """Run preparation phase with countdown and per-pulse TMS firing."""
+    navigation = app.state.navigation
     exp = app.state.experiment
     if duration <= 0 or exp["status"] == ExperimentStatus.canceled:
         return
@@ -256,7 +258,7 @@ async def _run_prep_phase(
         if exp["status"] == ExperimentStatus.canceled:
             return
         while exp["status"] == ExperimentStatus.paused or (
-            navigation.navigation.is_connected() and not navigation.on_taget()
+            navigation.is_connected() and not navigation.is_on_target()
         ):
             await asyncio.sleep(SLEEP_INTERVAL)
             if exp["status"] == ExperimentStatus.canceled:

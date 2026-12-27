@@ -8,6 +8,8 @@ from api.pages import router_pages
 from api.tms_system import tms_routers
 from api.trigger_system import trigger_routers
 from config import settings
+from hardware.navigation.interface import NavigationSystem
+from hardware.navigation.invesalius import InVesaliusNavigation
 from hardware.triggers.arduino import ArduinoConnection
 from hardware.triggers.interface import TriggerDevice
 
@@ -22,6 +24,8 @@ app.state.experiment = {
     "instruction": "Aguarde",
     "tms": False,
 }
+
+app.state.navigation: NavigationSystem = InVesaliusNavigation()
 
 clients: set[WebSocket] = set()
 
