@@ -1,7 +1,20 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import FileResponse, RedirectResponse
 
+from config import settings
+
 router_pages = APIRouter()
+
+
+@router_pages.get("/hardware-defaults")
+async def hardware_defaults():
+    return {
+        "tms_port": settings.TMS_PORT,
+        "trigger_port": settings.TRIGGER_PORT,
+        "trigger_baudrate": settings.TRIGGER_BAUDRATE,
+        "navigation_host": settings.NAVIGATION_HOST,
+        "navigation_port": settings.NAVIGATION_PORT,
+    }
 
 
 @router_pages.get("/")

@@ -33,16 +33,15 @@ not a hardware interlock.
 
 | Data | Current behavior | Intended evolution |
 |---|---|---|
-| Local installation | Pydantic Settings reads IP, PORT and DEV from the environment or local .env | Add optional device defaults when adapters exist |
+| Local installation | Pydantic Settings reads server and hardware defaults from the environment or local .env | Extend driver choices as adapters become available |
 | Protocol | Starting a run rewrites the tracked default_config.json | Store reusable JSON protocols separately from local settings |
 | Session | Defaults alone cannot reconstruct a run | Save resolved conditions, seed, software and device versions, and observed events under ignored sessions/ |
 
-Future local defaults include `TMS_DRIVER`, `TMS_PORT`, `NAVIGATION_DRIVER`,
-`NAVIGATION_HOST`, `NAVIGATION_PORT`, `TRIGGER_DRIVER` and `TRIGGER_PORT`.
-These names are proposals. Keep connection parameters specific to each
-driver. Expose only required nonsecret defaults to the configuration page.
-Keep configuration, connection and arming separate. Validate required
-capabilities before starting a protocol. EEG-only runs should require no TMS.
+`config.py` validates the driver names registered in `app.py`. Each device
+currently has one supported adapter. Register new implementations in both
+places. The configuration page reads only connection defaults from
+`GET /hardware-defaults`. Active connections take precedence over defaults.
+Keep configuration, connection and arming separate.
 
 ## Trigger adapter
 
