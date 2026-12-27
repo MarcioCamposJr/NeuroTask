@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from fastapi import FastAPI
 
+from core import engine
 from experiments import finger_tapping as task
 from hardware.navigation.interface import NavigationSystem
 from hardware.tms.interface import TMSDevice
@@ -24,9 +25,9 @@ def session(monkeypatch):
     app.state.trigger = markers
     app.state.navigation = Mock(spec_set=NavigationSystem)
     app.state.navigation.is_connected.return_value = False
-    monkeypatch.setattr(task.websocket_helpers, "broadcast_state", display)
+    monkeypatch.setattr(engine.websocket_helpers, "broadcast_state", display)
     # Advance one full phase per tick without waiting for wall time.
-    monkeypatch.setattr(task, "elepesed_time", AsyncMock(return_value=(0, 0)))
+    monkeypatch.setattr(engine, "elepesed_time", AsyncMock(return_value=(0, 0)))
 
     return app, markers, app.state.tms.single_pulse, display
 
@@ -97,12 +98,12 @@ def test_cancel_while_paused_stops_before_preparation(session, monkeypatch, reas
         None if reason == "awaiting_observation" else False
     )
     display.side_effect = pause_on_rest
-    monkeypatch.setattr(task.asyncio, "sleep", cancel_during_pause)
+    monkeypatch.setattr(engine.asyncio, "sleep", cancel_during_pause)
     asyncio.run(task.start_exp(ExperimentConfig(num_trials=2), [1, 2], app))
 
     assert state["status"] == ExperimentStatus.canceled
     assert not state["is_running"]
-    task.elepesed_time.assert_not_awaited()
+    engine.elepesed_time.assert_not_awaited()
     markers.pulse_default_trigger.assert_called_once_with(code=1)
     pulse.assert_not_called()
     assert [json.loads(c.args[1])["p"] for c in display.await_args_list] == [
