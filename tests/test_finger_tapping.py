@@ -42,6 +42,11 @@ def test_seeded_mixed_session_without_tms(session):
         seed=42,
     )
 
+    assert config.mixed_task_types == [
+        "right_hand",
+        "left_hand",
+        "bilateral_simultaneous",
+    ]
     assert not config.pulse_rest.enabled
     assert not config.pulse_prep.enabled
     assert not config.pulse_task.enabled

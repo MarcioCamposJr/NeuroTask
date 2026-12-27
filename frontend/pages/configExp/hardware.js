@@ -47,11 +47,11 @@ export async function initializeHardware() {
         const [addr, port] = val.replace('http://', '').split(':');
         await handleDeviceConnection('/connect-navigation', {
             address: addr, port: parseInt(port)
-        }, navModalIndicator, navModalText, 'Conectado', 'Desconectado');
+        }, navModalIndicator, navModalText, 'Connected', 'Disconnected');
         // Sync to card
         const isConn = navModalIndicator.classList.contains('connected');
         navIndicator.classList.toggle('connected', isConn);
-        navText.textContent = 'Nav: ' + (isConn ? 'Conectado' : 'Desconectado');
+        navText.textContent = 'Nav: ' + (isConn ? 'Connected' : 'Disconnected');
     });
 
     // ===== HARDWARE =====
@@ -60,7 +60,7 @@ export async function initializeHardware() {
         await handleDeviceConnection('/connect-trigger', {
             port: document.getElementById('arduino-port').value,
             boudrate: parseInt(document.getElementById('arduino-baudrate').value || 115200)
-        }, triggerIndicator, triggerText, 'Conectado', 'Desconectado');
+        }, triggerIndicator, triggerText, 'Connected', 'Disconnected');
     });
 
     document.getElementById('connect-buttom-tms').addEventListener('click', async () => {
@@ -68,7 +68,7 @@ export async function initializeHardware() {
         if (!sel.value) return;
         await handleDeviceConnection('/connect-tms', {
             port: sel.value, port_name: sel.options[sel.selectedIndex]?.textContent || ''
-        }, tmsIndicator, tmsText, 'Conectado', 'Desconectado');
+        }, tmsIndicator, tmsText, 'Connected', 'Disconnected');
     });
 
     tmsToggleButton.addEventListener('click', async () => {
@@ -80,7 +80,7 @@ export async function initializeHardware() {
                 body: JSON.stringify({ enable: isTmsActive })
             });
             if (!resp.ok) { isTmsActive = !isTmsActive; return; }
-            tmsToggleButton.textContent = isTmsActive ? 'Desativar TMS' : 'Ativar TMS';
+            tmsToggleButton.textContent = isTmsActive ? 'Disable TMS' : 'Enable TMS';
             tmsToggleButton.classList.toggle('active', isTmsActive);
         } catch (e) { isTmsActive = !isTmsActive; console.error(e); }
     });
@@ -93,7 +93,7 @@ export async function initializeHardware() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ intensity })
             });
-        } catch (e) { console.error('Erro ao setar intensidade:', e); }
+        } catch (e) { console.error('Intensity update failed:', e); }
     });
 
     let defaults = {};
@@ -114,25 +114,25 @@ export async function initializeHardware() {
         const tmsPort = document.getElementById('tms-port');
         await fetchAndPopulateDropdown('/ports-tms', tmsPort, 'name', 'description');
         selectPreferredPort(tmsPort, defaults.tms_port);
-        await checkDeviceStatus('/get-connection-tms', tmsIndicator, tmsText, 'Conectado', 'Desconectado', { 'tms-port': 'port' });
+        await checkDeviceStatus('/get-connection-tms', tmsIndicator, tmsText, 'Connected', 'Disconnected', { 'tms-port': 'port' });
         const triggerPort = document.getElementById('arduino-port');
         await fetchAndPopulateDropdown('/ports-trigger', triggerPort);
         selectPreferredPort(triggerPort, defaults.trigger_port);
-        await checkDeviceStatus('/get-connection-trigger', triggerIndicator, triggerText, 'Conectado', 'Desconectado', { 'arduino-port': 'port_name', 'arduino-baudrate': 'boudrate' });
+        await checkDeviceStatus('/get-connection-trigger', triggerIndicator, triggerText, 'Connected', 'Disconnected', { 'arduino-port': 'port_name', 'arduino-baudrate': 'boudrate' });
         // Navigation — update both inline + modal status
-        await checkDeviceStatus('/get-navigation-status', navModalIndicator, navModalText, 'Conectado', 'Desconectado', { 'nav-system-link': (s) => `http://${s.address}:${s.port}` });
+        await checkDeviceStatus('/get-navigation-status', navModalIndicator, navModalText, 'Connected', 'Disconnected', { 'nav-system-link': (s) => `http://${s.address}:${s.port}` });
         const navConn = navModalIndicator.classList.contains('connected');
         navIndicator.classList.toggle('connected', navConn);
-        navText.textContent = 'Nav: ' + (navConn ? 'Conectado' : 'Desconectado');
+        navText.textContent = 'Nav: ' + (navConn ? 'Connected' : 'Disconnected');
 
         const tmsResp = await fetch('/get-tms-status');
         if (tmsResp.ok) {
             const data = await tmsResp.json();
             isTmsActive = data.is_active;
-            tmsToggleButton.textContent = isTmsActive ? 'Desativar TMS' : 'Ativar TMS';
+            tmsToggleButton.textContent = isTmsActive ? 'Disable TMS' : 'Enable TMS';
             tmsToggleButton.classList.toggle('active', isTmsActive);
         }
-    } catch (e) { console.error("Erro na carga inicial:", e); }
+    } catch (e) { console.error("Initialization failed:", e); }
 
 
 }

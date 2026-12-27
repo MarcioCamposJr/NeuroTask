@@ -58,7 +58,7 @@ export function initializePhases(phaseState, triggerCodes, numTrials, trialCount
     }
 
     // ===== PHASE MODAL =====
-    const phaseNames = { rest: 'Repouso', prep: 'Preparo', task: 'Tarefa' };
+    const phaseNames = { rest: 'Rest', prep: 'Preparation', task: 'Task' };
     const phaseColors = { rest: '#7a7a85', prep: '#e6b800', task: '#00BFFF' };
 
     function renderPulseRows(count) {
@@ -72,7 +72,7 @@ export function initializePhases(phaseState, triggerCodes, numTrials, trialCount
             row.innerHTML = `
                 <span class="pulse-row-label">P${i + 1}</span>
                 <div class="form-group">
-                    <label>Posição (ms)</label>
+                    <label>Position (ms)</label>
                     <input type="number" class="pulse-pos-input" data-index="${i}" value="${existing.position}" min="0">
                 </div>
                 <div class="form-group">
@@ -88,7 +88,7 @@ export function initializePhases(phaseState, triggerCodes, numTrials, trialCount
         currentModalPhase = phase;
         const s = phaseState[phase];
         modalDot.style.background = phaseColors[phase];
-        modalTitle.textContent = `Configurar ${phaseNames[phase]}`;
+        modalTitle.textContent = `Configure ${phaseNames[phase]}`;
         modalDuration.value = s.duration;
         modalJitter.value = s.jitter;
         modalPulseEnabled.checked = s.pulse.enabled;

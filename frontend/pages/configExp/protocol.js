@@ -7,11 +7,11 @@ export async function initializeProtocol(phaseState, triggerCodes, updateDiagram
     // ===== START =====
     function buildConfig() {
         const ts = phaseState.task;
-        let movementType = 'Unilateral';
-        const selected = ts.taskTypes || ['Mão Direita'];
+        let movementType = 'right_hand';
+        const selected = ts.taskTypes || ['right_hand'];
         if (selected.length === 1) movementType = selected[0];
-        else if (selected.length > 1) movementType = 'Misto';
-        else { movementType = 'Mão Direita'; selected.push('Mão Direita'); }
+        else if (selected.length > 1) movementType = 'mixed';
+        else { movementType = 'right_hand'; selected.push('right_hand'); }
 
         function buildPulseConfig(phase) {
             const p = phaseState[phase].pulse;

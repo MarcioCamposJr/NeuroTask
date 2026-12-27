@@ -25,8 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
             '/get-navigation-status',
             navigationStatusIndicator,
             navigationStatusText,
-            'Navegação Conectada',
-            'Navegação Desconectada'
+            'Navigation connected',
+            'Navigation disconnected'
         );
 
         if (connectionStatus.is_connected) {
@@ -35,9 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 targetStatusIndicator,
                 targetStatusText,
                 connectionStatus.is_on_target, // Assuming this field exists in the response
-                'No Alvo',
-                'Fora do Alvo',
-                'Erro no Alvo'
+                'On target',
+                'Off target',
+                'Target error'
             );
         } else {
             // Navigation is disconnected, so target status is also disconnected/unknown
@@ -45,9 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 targetStatusIndicator,
                 targetStatusText,
                 false, // Explicitly set to false if navigation is down
-                'No Alvo',
-                'Sem Alvo',
-                'Erro de Conexão'
+                'On target',
+                'No target',
+                'Connection error'
             );
         }
     };
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             console.log('post', status);
         }catch (error) {
-            console.error('Erro ao enviar status:', error);
+            console.error('Could not send status:', error);
         }
 
     };
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } else {
                 if (wasRunning) { 
-                    trialCounterElement.innerHTML = 'Finalizado';
+                    trialCounterElement.innerHTML = 'Finished';
                     trialTimerElement.textContent = "00:00";
                     totalTimeElement.textContent = "00:00";
                     if (pollingInterval) {
@@ -111,14 +111,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
         } catch (error) {
-            console.error("Erro ao buscar status:", error);
+            console.error("Could not load status:", error);
             if (pollingInterval) {
                 clearInterval(pollingInterval);
             }
         }
     };
 
-    // --- Listeners de Botão ---
+    // --- Button listeners ---
     pauseButtom.addEventListener('click', async () =>{
         const status = { status: 'paused'};
         await postStatus(status);
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await postStatus(status);
         window.location.href ='/config';
     });
-    // --- Fim Listeners de Botão ---
+    // --- End button listeners ---
 
     // Inicia o polling.
     updateStatus();
@@ -140,15 +140,15 @@ document.addEventListener('DOMContentLoaded', () => {
         '/get-connection-trigger',
         triggerStatusIndicator,
         triggerStatusText,
-        'Trigger Conectado',
-        'Trigger Desconectado'
+        'Trigger Connected',
+        'Trigger Disconnected'
     );
     checkDeviceStatus(
         '/get-connection-tms',
         tmsStatusIndicator,
         tmsStatusText,
-        'TMS Conectado',
-        'TMS Desconectado'
+        'TMS Connected',
+        'TMS Disconnected'
     );
     checkNavigationAndTargetStatus();
 
@@ -157,15 +157,15 @@ document.addEventListener('DOMContentLoaded', () => {
         '/get-connection-trigger',
         triggerStatusIndicator,
         triggerStatusText,
-        'Trigger Conectado',
-        'Trigger Desconectado'
+        'Trigger Connected',
+        'Trigger Disconnected'
     ), 500);
     setInterval(() => checkDeviceStatus(
         '/get-connection-tms',
         tmsStatusIndicator,
         tmsStatusText,
-        'TMS Conectado',
-        'TMS Desconectado'
+        'TMS Connected',
+        'TMS Disconnected'
     ), 500);
     setInterval(checkNavigationAndTargetStatus, 500); 
 });

@@ -10,7 +10,7 @@ const TASK_CONFIG = [
 const phaseState = {
     rest: { duration: 5, jitter: 0, pulse: { enabled: false, points: [{ position: 500, jitter: 0 }] } },
     prep: { duration: 3, jitter: 0, pulse: { enabled: false, points: [{ position: 500, jitter: 0 }] } },
-    task: { duration: 5, jitter: 0, pulse: { enabled: false, points: [{ position: 500, jitter: 0 }] }, taskTypes: ['Mão Direita'] }
+    task: { duration: 5, jitter: 0, pulse: { enabled: false, points: [{ position: 500, jitter: 0 }] }, taskTypes: ['right_hand'] }
 };
 
 const triggerCodes = {

@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
             const data = await response.json();
             handleStimulus(data.is_running, data.instruction, data.phase, data.target);
         } catch (error) {
-            console.error("Erro ao buscar estímulo:", error);
+            console.error("Failed to load stimulus:", error);
         }
     };
 

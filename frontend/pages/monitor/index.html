@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Monitor do Experimento</title>
+    <title>Experiment monitor</title>
     <link rel="stylesheet" href="/static/monitor/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,24 +12,24 @@
 <body>
     <main class="dashboard">
         <header class="dashboard-header">
-            <h1 class="title">Painel de Monitoramento</h1>
-            <h2 class="subtitle">Experimento EEG</h2>
+            <h1 class="title">Session monitor</h1>
+            <h2 class="subtitle">NeuroTask</h2>
             <div class="connection-status-container">
                 <div class="connection-status">
                     <span class="status-indicator" id="trigger-status-indicator"></span>
-                    <span class="status-text" id="trigger-status-text">Trigger Desconectado</span>
+                    <span class="status-text" id="trigger-status-text">Trigger Disconnected</span>
                 </div>
                 <div class="connection-status">
                     <span class="status-indicator" id="tms-status-indicator"></span>
-                    <span class="status-text" id="tms-status-text">TMS Desconectado</span>
+                    <span class="status-text" id="tms-status-text">TMS Disconnected</span>
                 </div>
                 <div class="connection-status">
                     <span class="status-indicator" id="navigation-status-indicator"></span>
-                    <span class="status-text" id="navigation-status-text">Navegação Desconectada</span>
+                    <span class="status-text" id="navigation-status-text">Navigation disconnected</span>
                 </div>
                 <div class="connection-status">
                     <span class="status-indicator" id="on-target-status-indicator"></span>
-                    <span class="status-text" id="on-target-status-text">Fora do Alvo</span>
+                    <span class="status-text" id="on-target-status-text">Off target</span>
                 </div>
             </div>
         </header>
@@ -40,24 +40,24 @@
                 <div class="panel-value" id="trial-counter">--<span class="total">/ --</span></div>
             </div>
             <div class="panel timer-panel">
-                <h3 class="panel-title">Tempo do Trial</h3>
+                <h3 class="panel-title">Trial time</h3>
                 <div class="panel-value" id="trial-timer">00:00</div>
             </div>
             <div class="panel total-time-panel">
-                <h3 class="panel-title">Tempo Total Restante</h3>
+                <h3 class="panel-title">Total remaining</h3>
                 <div class="panel-value" id="total-time">00:00</div>
             </div>
         </section>
 
         <section class="control-panel">
-            <button class="control-button" id="pause-button" aria-label="Pausar">
+            <button class="control-button" id="pause-button" aria-label="Pause or resume">
                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-pause-circle">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="10" y1="15" x2="10" y2="9"></line>
                     <line x1="14" y1="15" x2="14" y2="9"></line>
                 </svg>
             </button>
-            <button class="control-button" id="cancel-button" aria-label="Cancelar">
+            <button class="control-button" id="cancel-button" aria-label="Cancel">
                 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-stop-circle">
                     <circle cx="12" cy="12" r="10"></circle>
                     <rect x="9" y="9" width="6" height="6"></rect>
