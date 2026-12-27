@@ -129,3 +129,55 @@ def test_cancel_while_paused_stops_before_preparation(session, monkeypatch, reas
         "rest",
         "finished",
     ]
+
+
+@pytest.mark.parametrize(
+    "protocol, cues, codes",
+    [
+        (
+            {
+                "task_type": "resting_state",
+                "num_trials": 1,
+                "resting_block": {
+                    "condition": "eyes_open",
+                    "duration_seconds": 60,
+                    "marker": 6,
+                },
+            },
+            ["fixation"],
+            [6],
+        ),
+        (
+            {
+                "task_type": "resting_state",
+                "num_trials": 1,
+                "resting_block": {
+                    "condition": "eyes_closed",
+                    "duration_seconds": 60,
+                    "marker": 7,
+                },
+            },
+            ["blank"],
+            [7],
+        ),
+        (
+            {"task_type": "motor_imagery", "num_trials": 2},
+            ["fixation", "right", "imagery", "fixation", "left", "imagery"],
+            [1, 3, 8, 1, 4, 9],
+        ),
+    ],
+)
+def test_eeg_only_cues_and_markers(session, protocol, cues, codes):
+    app, markers, pulse, display = session
+    app.state.experiment["tms"] = (
+        True  # Simulate a previous session's operator setting.
+    )
+    config = ExperimentConfig(**protocol)
+    asyncio.run(PARADIGMS[config.task_type](config)(app))
+    frames = [json.loads(c.args[1]) for c in display.await_args_list]
+    assert [frame["v"] for frame in frames] == [*cues, "blank"]
+    assert [
+        c.kwargs["code"] for c in markers.pulse_default_trigger.call_args_list
+    ] == codes
+    markers.pulse_tms_trigger.assert_not_called()
+    pulse.assert_not_called()
