@@ -1,7 +1,7 @@
-
 from components.navigation_messaging import NavigationMessaging
 
 navigation = NavigationMessaging()
+
 
 def process_status():
     is_connected = False
@@ -21,6 +21,7 @@ def process_status():
 
     return is_connected, is_on_target, address, port
 
+
 async def process_connect(config):
     remote_host = f"http://{config.address}:{config.port}"
     if navigation.get_host() != remote_host:
@@ -29,8 +30,10 @@ async def process_connect(config):
         await navigation.try_connect(remote_host)
     return navigation.is_connected()
 
+
 def disconnect():
     navigation.disconnect()
+
 
 def on_taget():
     return navigation.get_coil_at_target()

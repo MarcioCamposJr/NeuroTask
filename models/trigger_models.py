@@ -5,6 +5,7 @@ class TriggerConfig(BaseModel):
     port: str
     boudrate: int
 
+
 class TriggerConnection(BaseModel):
     is_connected: bool
     boudrate: int

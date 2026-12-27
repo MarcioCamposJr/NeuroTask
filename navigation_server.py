@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-# This code was adapted from https://github.com/biomaglab/tms-robot-control.  
+# This code was adapted from https://github.com/biomaglab/tms-robot-control.
 # Special thanks to Renan Matsuda and biomag lab for making their work publicly available.
 
 # This scripts runs a Socket.IO server that forwards all the messages from

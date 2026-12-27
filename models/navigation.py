@@ -5,6 +5,7 @@ class NavigationConnectionConfig(BaseModel):
     address: str
     port: int
 
+
 class NavigationStatus(BaseModel):
     is_connected: bool
     is_on_target: bool

@@ -10,35 +10,41 @@ class ExperimentStatus(str, Enum):
     canceled = "canceled"
     finished = "finished"
 
+
 FingerTappingStatus = ExperimentStatus
 
 
 class StatusPayload(BaseModel):
     status: ExperimentStatus
 
+
 StatusFingerTappingPayload = StatusPayload
 
 
 class PhaseConfig(BaseModel):
     """Timing configuration for a protocol phase."""
+
     duration_seconds: float = 5.0
     jitter_seconds: float = 0.0
 
 
 class PulsePoint(BaseModel):
     """Single TMS pulse with temporal position and jitter."""
+
     position_ms: float = 500
     jitter_ms: float = 0
 
 
 class PulseConfig(BaseModel):
     """TMS pulse configuration for a specific protocol phase."""
+
     enabled: bool = False
     pulses: List[PulsePoint] = [PulsePoint()]
 
 
 class TriggerCodes(BaseModel):
     """Trigger codes sent to ESP32 for each protocol state (1-16)."""
+
     rest: int = 1
     prep: int = 2
     task_right: int = 3
@@ -49,6 +55,7 @@ class TriggerCodes(BaseModel):
 
 class ExperimentConfig(BaseModel):
     """Generic experiment protocol configuration."""
+
     task_type: str = "finger_tapping"
     num_trials: int = 10
     randomize: bool = False
@@ -71,6 +78,7 @@ class ExperimentConfig(BaseModel):
     # Trigger codes for EEG markers
     trigger_codes: TriggerCodes = TriggerCodes()
 
+
 FingerTappingConfig = ExperimentConfig
 
 
@@ -82,6 +90,7 @@ class ExperimentState(BaseModel):
     time_remaining_trial: float
     status: ExperimentStatus
 
+
 FingerTappingState = ExperimentState
 
 
@@ -91,5 +100,6 @@ class ExperimentStimulus(BaseModel):
     instruction: str
     phase: str = "rest"
     target: int = 0  # 1=Right, 2=Left, 3=Bilateral
+
 
 FingerTappingStimulus = ExperimentStimulus

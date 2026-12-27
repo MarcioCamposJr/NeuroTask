@@ -17,7 +17,7 @@ app.state.experiment = {
     "is_running": False,
     "color": "gray",
     "instruction": "Aguarde",
-    'tms': False
+    "tms": False,
 }
 
 clients: set[WebSocket] = set()
@@ -34,10 +34,4 @@ app.include_router(navigation_routers)
 
 
 if __name__ == "__main__":
-    uvicorn.run(
-        "app:app",
-        host=settings.IP, 
-        port=settings.PORT,
-        reload=settings.DEV
-    )
-
+    uvicorn.run("app:app", host=settings.IP, port=settings.PORT, reload=settings.DEV)
