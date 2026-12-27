@@ -24,6 +24,19 @@ Keep your existing `.env` if you already have one. On Linux or macOS use
 binds to all interfaces. Keep the control endpoints on a trusted network.
 Environment variables override the file. Restart the server after edits.
 
+### Optional hardware defaults
+
+Uncomment the relevant lines from [the example](.env.example) in your local
+`.env`. Use `TMS_PORT=COM3` and `TRIGGER_PORT=COM4` as examples only.
+`TRIGGER_BAUDRATE` defaults to 115200. Set `NAVIGATION_HOST` and
+`NAVIGATION_PORT` together. The supported drivers are MagVenture, Arduino
+and InVesalius. Unsupported driver names stop startup.
+
+These settings prefill the operator form. Check the selected ports before
+connecting. A missing preferred port is marked unavailable. An active
+connection overrides the saved preference. Editing the form leaves `.env`
+unchanged. Startup does not connect or arm devices.
+
 ## Operator workflow
 
 1. Open the [participant display](http://127.0.0.1:8000/experiment) on the
