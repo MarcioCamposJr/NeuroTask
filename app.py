@@ -16,8 +16,15 @@ from hardware.triggers.arduino import ArduinoConnection
 from hardware.triggers.interface import TriggerDevice
 
 app = FastAPI()
-app.state.tms: TMSDevice = MagVentureTMS()
-app.state.trigger: TriggerDevice = ArduinoConnection()
+tms_drivers = {"magventure": MagVentureTMS}
+trigger_drivers = {"arduino": ArduinoConnection}
+navigation_drivers = {"invesalius": InVesaliusNavigation}
+
+app.state.tms: TMSDevice = tms_drivers[settings.TMS_DRIVER]()
+app.state.trigger: TriggerDevice = trigger_drivers[settings.TRIGGER_DRIVER]()
+app.state.navigation: NavigationSystem = navigation_drivers[
+    settings.NAVIGATION_DRIVER
+]()
 
 app.state.experiment = {
     "trial_list": [],
@@ -27,8 +34,6 @@ app.state.experiment = {
     "instruction": "Aguarde",
     "tms": False,
 }
-
-app.state.navigation: NavigationSystem = InVesaliusNavigation()
 
 clients: set[WebSocket] = set()
 
