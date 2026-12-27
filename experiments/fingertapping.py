@@ -126,7 +126,6 @@ async def _run_phase(app, duration, color, instruction, pulse_config: PulseConfi
     fired_count = 0
 
     remaining = duration
-    phase_start = time()
 
     while remaining > 0 and exp['status'] != ExperimentStatus.canceled:
         while exp['status'] == ExperimentStatus.paused or (navigation.navigation.is_connected() and not navigation.on_taget()):
@@ -163,7 +162,6 @@ async def _run_prep_phase(app, duration, pulse_config: PulseConfig, total_remain
     fire_times = _compute_fire_times(pulse_config, exp.get('tms', False))
     fired_count = 0
 
-    phase_start = time()
     remaining = duration
     # Send payload once for the prep phase
     exp['color'] = 'yellow'
