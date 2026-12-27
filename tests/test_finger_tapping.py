@@ -1,7 +1,7 @@
 import asyncio
 import json
 import random
-from unittest.mock import AsyncMock, Mock, call
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from fastapi import FastAPI
@@ -54,17 +54,22 @@ def test_seeded_mixed_session_without_tms(session):
     assert sequence == [2, 3, 1, 3, 1, 1]
 
     app, markers, pulse, display = session
+    events = []
+
+    def show(app, payload):
+        events.append(json.loads(payload)["p"])
+        return True
+
+    display.side_effect = show
+    markers.pulse_default_trigger.side_effect = lambda code: events.append(code)
     asyncio.run(task.start_exp(config, sequence, app))
 
     frames = [json.loads(c.args[1]) for c in display.await_args_list]
-    assert [frame["p"] for frame in frames] == ["rest", "prep", "task"] * 6 + [
-        "finished"
-    ]
     assert [frame["t"] for frame in frames if frame["p"] == "task"] == sequence
-    expected = [1, 2, 4, 1, 2, 5, 1, 2, 3, 1, 2, 5, 1, 2, 3, 1, 2, 3]
-    assert markers.pulse_default_trigger.call_args_list == [
-        call(code=c) for c in expected
-    ]
+    expected = []
+    for task_marker in [4, 5, 3, 5, 3, 3]:
+        expected.extend(["rest", 1, 2, "prep", "task", task_marker])
+    assert events == expected + ["finished"]
     markers.pulse_tms_trigger.assert_not_called()
     pulse.assert_not_called()
     assert not app.state.experiment["is_running"]
