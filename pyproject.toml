@@ -1,7 +1,7 @@
 [project]
-name = "experimenttaskeeg"
+name = "neurotask"
 version = "0.1.0"
-description = "Add your description here"
+description = "Experimental protocol software for EEG and TMS-EEG research"
 readme = "README.md"
 requires-python = ">=3.11"
 
