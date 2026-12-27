@@ -11,10 +11,23 @@
    The route in `api/experiment_config.py` writes defaults,
    generates the sequence and schedules execution in the background.
 3. `experiments/finger_tapping.py` runs rest, preparation and task phases.
-   It updates application state and calls hardware helpers in `utils/`
-   backed by connections in `hardware/`.
+   It updates application state and uses `app.state.navigation` for coil
+   tracking. TMS and marker helpers still live in `utils/`.
 4. WebSocket messages update the participant display. The monitor reads
    experiment state and provides operator controls.
+
+## Navigation
+
+The API and experiment share a `NavigationSystem` selected in `app.py`.
+The InVesalius adapter receives Socket.IO target reports and clears its
+history on each connection. It reports on-target when all available samples
+in the last ten are true. Before the first sample, `is_on_target()` returns
+`None`. The existing HTTP status field remains boolean and reports false
+in that case.
+
+The phase timer waits while connected and off target or awaiting a sample.
+Disconnected navigation does not block the timer. This is optional tracking,
+not a hardware interlock.
 
 ## Configuration boundaries
 
@@ -35,7 +48,7 @@ capabilities before starting a protocol. EEG-only runs should require no TMS.
 
 - Paradigms generate trials and phases. A shared engine will handle execution,
   cancellation and pause. Participant rendering will consume stimulus descriptions.
-- Define small Python Protocol interfaces for TMS, navigation and markers.
+- Define small Python Protocol interfaces for TMS and markers.
   Start with existing equipment and simulated test doubles. Keep manufacturer
   APIs, connection details and unit conversions inside adapters.
 - Preserve existing JSON compatibility when replacing Portuguese condition
