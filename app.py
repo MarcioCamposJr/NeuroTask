@@ -2,12 +2,12 @@ import uvicorn
 from fastapi import FastAPI, WebSocket
 from starlette.staticfiles import StaticFiles
 
+from api.experiment_config import config_routers
+from api.navigation_system import navigation_routers
+from api.pages import router_pages
+from api.tms_system import tms_routers
+from api.trigger_system import trigger_routers
 from config import settings
-from routers.manipulators.experiment_config import config_routers
-from routers.manipulators.navigation_system import navigation_routers
-from routers.manipulators.tms_system import tms_routers
-from routers.manipulators.trigger_system import trigger_routers
-from routers.pages import router_pages
 
 app = FastAPI()
 

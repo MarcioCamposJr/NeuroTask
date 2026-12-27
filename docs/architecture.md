@@ -6,7 +6,7 @@
    The HTML defines controls, CSS styles them and `config.js` listens for
    changes and builds the JSON request for `POST /set-config`.
 2. FastAPI validates the request against `models/experiment.py`.
-   The route in `routers/manipulators/experiment_config.py` writes defaults,
+   The route in `api/experiment_config.py` writes defaults,
    generates the sequence and schedules execution in the background.
 3. `experiments/fingertapping.py` runs rest, preparation and task phases.
    It updates application state and calls hardware helpers in `utils/`
