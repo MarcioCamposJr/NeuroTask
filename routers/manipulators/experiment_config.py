@@ -112,8 +112,8 @@ async def get_state_exp(request: Request):
             status = experiment.ExperimentStatus.finished,
         )
 
-@config_routers.get("/stimulus-exp")
-async def set_stimulus(request: Request):
+@config_routers.get("/stimulus-exp", name="set_stimulus")
+async def get_stimulus(request: Request):
     exp_state = request.app.state.experiment
     return experiment.ExperimentStimulus(
         is_running=exp_state.get('is_running', False),
@@ -123,8 +123,8 @@ async def set_stimulus(request: Request):
         target=exp_state.get('target', 0)
     )
 
-@config_routers.post("/status-exp")
-async def set_stimulus(status: experiment.StatusPayload, request: Request):
+@config_routers.post("/status-exp", name="set_stimulus")
+async def set_experiment_status(status: experiment.StatusPayload, request: Request):
     if request.app.state.experiment['is_running']:
         status = status.status
         if status == experiment.ExperimentStatus.paused and request.app.state.experiment['status'] == experiment.ExperimentStatus.paused:

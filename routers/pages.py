@@ -25,6 +25,6 @@ async def read_monitor(request: Request):
         url="/config",
     )
 
-@router_pages.get("/experiment")
-async def read_monitor(request: Request):
+@router_pages.get("/experiment", name="read_monitor")
+async def read_experiment(request: Request):
     return FileResponse('pages/experiment/index.html')

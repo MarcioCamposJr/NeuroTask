@@ -9,8 +9,8 @@ tms_routers = APIRouter()
 async def get_ports_tms():
     return tms.get_ports()
 
-@tms_routers.get("/get-connection-tms")
-async def get_ports_tms():
+@tms_routers.get("/get-connection-tms", name="get_ports_tms")
+async def get_tms_connection():
     return tms_models.TmsStatusConnection(is_connected=tms.stim.is_connected,
                                     port=tms.stim.port)
 
